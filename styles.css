@@ -324,3 +324,8 @@ input:focus-visible, button:focus-visible, textarea:focus-visible, a:focus-visib
   .bar .chat-icon { display: none; }
   input { flex-basis: 100%; }
 }
+
+/* Smallest phones: let long buttons wrap instead of widening the page. */
+@media (max-width: 23rem) {
+  .action { white-space: normal; }
+}
