@@ -54,12 +54,18 @@
   </svg>
 </main>
 <form id="form" autocomplete="off">
-  <label for="question">Or type your question</label>
+  <div class="ask">
+    <label for="question">Or ask your own question</label>
+    <p id="voice-status" role="status"></p>
+  </div>
   <div class="row">
     <input id="question" type="text" maxlength="300" enterkeyhint="send" placeholder="How do I increase the sound?">
+    <!-- Shown by voice.js only in browsers that can turn speech into text. -->
+    <button type="button" id="speak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19v3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><rect x="9" y="2" width="6" height="13" rx="3" /></svg><span>Speak</span></button>
     <button type="submit">Send</button>
   </div>
 </form>
 <script src="chat.js"></script>
+<script src="voice.js"></script>
 </body>
 </html>
