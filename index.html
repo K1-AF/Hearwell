@@ -10,9 +10,11 @@
 <body>
 <header>Hearwell</header>
 <main>
-  <div class="bubble">
+  <div class="log" id="log" role="log" aria-label="Chat with Hannah">
+  <div class="bubble greeting">
     <h1>Hi, I’m Hearty Hannah.<br>How can I assist you today?</h1>
     <p>I’m here to help with hearing aids for age-related hearing loss, also called presbycusis.</p>
+  </div>
   </div>
   <svg class="hannah" viewBox="0 0 320 340" role="img" aria-label="Hannah, a smiling woman with silver hair, wearing a hearing aid">
     <!-- hair behind -->
@@ -42,5 +44,13 @@
     <circle cx="204" cy="168" r="11" fill="#e98f76" opacity=".45"/>
   </svg>
 </main>
+<form id="form" autocomplete="off">
+  <label for="question">Type your question</label>
+  <div class="row">
+    <input id="question" type="text" maxlength="300" enterkeyhint="send" placeholder="How do I increase the sound?">
+    <button type="submit">Send</button>
+  </div>
+</form>
+<script src="chat.js"></script>
 </body>
 </html>

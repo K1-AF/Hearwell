@@ -35,7 +35,7 @@ header {
   font-weight: 700;
 }
 
-/* Hannah stands on the bottom edge of the screen, speaking upwards. */
+/* Hannah stands on top of the question bar, speaking upwards. */
 main {
   flex: 1;
   width: 100%;
@@ -46,18 +46,27 @@ main {
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  gap: 2.5rem;
+  gap: 2rem;
+}
+
+.log {
+  width: 100%;
+  max-width: 42rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 .bubble {
   position: relative;
-  max-width: 42rem;
+  scroll-margin-top: 1rem;
+  overflow-wrap: anywhere;
   padding: 1.75rem;
   background: var(--paper);
   border-radius: 1.5rem;
 }
 
-.bubble::after {
+.greeting::after {
   content: "";
   position: absolute;
   top: calc(100% - 1px);
@@ -75,9 +84,73 @@ h1 {
 
 .bubble p { margin-top: 1rem; }
 
+.bubble ol { margin-top: 0.75rem; padding-left: 1.75rem; }
+.bubble li + li { margin-top: 0.5rem; }
+.who { font-weight: 700; }
+.bubble .who { margin: 0; }
+
+.mine {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 1.25rem 1.75rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+form {
+  position: sticky;
+  bottom: 0;
+  padding: 1rem 1.5rem 1.5rem;
+  background: var(--paper);
+  border-top: 3px solid var(--ink);
+}
+
+form label, .row { display: block; max-width: 67rem; margin: 0 auto; }
+form label { font-weight: 700; }
+
+.row {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+input, button {
+  min-height: 3.5rem;
+  border: 3px solid var(--ink);
+  border-radius: 0.75rem;
+  font: inherit;
+  color: var(--ink);
+}
+
+input { width: 100%; padding: 0 1rem; background: var(--paper); }
+input::placeholder { color: #55657b; opacity: 1; }
+
+button {
+  padding: 0 2.5rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover { background: #1d4478; }
+
+input:focus-visible, button:focus-visible {
+  outline: 4px solid #c8432f;
+  outline-offset: 2px;
+}
+
+/* On small screens the conversation needs the room once it starts. */
+.chatting .hannah { display: none; }
+.chatting main { padding-bottom: 2rem; }
+.chatting .greeting::after { display: none; }
+
+/* Very short screens (or an open keyboard): let the bar scroll away. */
+@media (max-height: 30rem) { form { position: static; } }
+
 .hannah {
   display: block;
-  width: min(100%, 20rem);
+  width: min(100%, 12rem);
   height: auto;
 }
 
@@ -89,17 +162,25 @@ h1 {
     align-items: flex-end;
     gap: 3rem;
   }
-  .bubble {
-    flex: 1;
-    align-self: center;
-    padding: 2.5rem;
-  }
-  .bubble::after {
+  .log { flex: 1; align-self: center; }
+  .chatting .log { align-self: flex-start; }
+  .greeting { padding: 2.5rem; }
+  .greeting::after {
     top: 60%;
     left: auto;
     right: calc(100% - 1px);
     border-width: 0 1.75rem 1.75rem 0;
     border-color: transparent var(--paper) transparent transparent;
   }
-  .hannah { flex: 0 0 22rem; width: 22rem; }
+  .hannah, .chatting .hannah {
+    display: block;
+    flex: 0 0 22rem;
+    width: 22rem;
+    position: sticky;
+    bottom: 8.75rem; /* height of the question bar */
+  }
+  .chatting main { padding-bottom: 0; }
+  .chatting .log { padding-bottom: 2rem; }
+  form { min-height: 8.75rem; }
+  .row { flex-direction: row; }
 }
