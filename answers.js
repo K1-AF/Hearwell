@@ -12,7 +12,17 @@ const SERVICE = {
   rnid: "RNID runs free drop-ins in West Sussex. For dates, call 0808 808 0123 or text 07360 268 988.",
 };
 
+const SPARES = "Tip from a hearing aid user: keep a spare set of domes and tubes, and wax guards if your aid uses them. If a part goes missing, you won’t be without hearing for days. Ask your audiology service how to get spares.";
+
+// Interviews have no link.
 const SOURCES = {
+  audiologist: { label: "Interview with an audiologist for this project" },
+  wearer: { label: "Interview with a hearing aid user for this project" },
+  norfolk: { label: "Norfolk and Norwich University Hospitals, Audiology FAQs", url: "https://www.nnuh.nhs.uk/departments/audiology/faqs/" },
+  royalfree: {
+    label: "Royal Free London, Hearing aid fittings with a thin tube",
+    url: "https://www.royalfree.nhs.uk/patients-and-visitors/patient-information-leaflets/hearing-aid-fittings-with-a-thin-tube",
+  },
   trust: {
     label: "University Hospitals Sussex, Hearing aid users information (Dec 2024)",
     url: "https://www.uhsussex.nhs.uk/wp-content/uploads/2021/05/2036.5-Hearing-aid-users-information-2024.pdf",
@@ -39,6 +49,7 @@ const SOURCES = {
 // steps: text, or [text, picture name from pictures.js]
 // contact: "repair", "followup", "lost" or "general" shows ways to reach audiology
 // ask: buttons that lead to another answer (a decision tree)
+// escalate: where "That didn't help" leads, if not to a repair
 const ANSWERS = {
   // Safety
   urgent: {
@@ -69,18 +80,69 @@ const ANSWERS = {
   },
 
   // Topics
+  // Getting used to it: a menu, then answers in the words people use
   adjust: {
-    text: "Please don’t give up yet. Many people find new hearing aids hard at first. It can take a few weeks or months, because your brain is relearning sounds it had stopped hearing.",
-    steps: [
-      "Start somewhere quiet, for an hour or two a day.",
-      "Talk with one person first. Try groups and busy places later.",
-      "Wear them a little longer each day. The more you wear them, the more they help.",
-      "If sounds are too loud, turn the volume down if your aid has a control.",
+    text: "The first few days can feel like a shock. That’s normal. What’s bothering you most?",
+    ask: [
+      ["Everything sounds sharp or loud", "sharp"],
+      ["I feel tired", "tired"],
+      ["My own voice sounds odd", "ownvoice"],
+      ["I want to give up", "giveup"],
     ],
-    note: "Still too loud, or not helping? You don’t have to wait for your next appointment. Ask audiology for an earlier follow-up, so they can adjust your hearing aids.",
-    contact: "followup",
-    sources: ["trust", "nhsAids", "rnidUsed"],
   },
+  sharp: {
+    text: "Everyday sounds like paper, cutlery and dishes can seem very sharp at first. Your brain hasn’t heard them clearly for a while. This usually settles as you get used to it.",
+    ask: [["See the build-up plan", "plan"]],
+    escalate: "escalateFollowup",
+    sources: ["audiologist", "trust", "rnidUsed"],
+  },
+  tired: {
+    text: "Feeling tired sooner is common. Your brain is processing much more sound than before. Take short breaks, and it should ease with time.",
+    ask: [["See the build-up plan", "plan"]],
+    escalate: "escalateFollowup",
+    sources: ["audiologist"],
+  },
+  ownvoice: {
+    text: "Many people say their voice sounds echoey, boomy or “like talking in a barrel”. The aid partly blocks the ear, so the sound of your voice stays in. It’s normal, and your audiologist can adjust the settings or earmould.",
+    note: "Tip: read aloud for 5 to 10 minutes a day, or record short voice messages and play them back. If it still bothers you, tell your audiologist at your follow-up, or sooner if it stops you wearing them.",
+    ask: [["Contact audiology", "followup"]],
+    escalate: "escalateFollowup",
+    sources: ["audiologist", "trust"],
+  },
+  giveup: {
+    text: "Lots of people feel this in the first weeks, and it usually gets easier. Try the build-up plan. If it’s still hard, your audiologist can change the settings, so you don’t have to wait for your follow-up.",
+    ask: [["Build-up plan", "plan"], ["Contact audiology", "followup"]],
+    escalate: "escalateFollowup",
+    sources: ["audiologist", "nhsAids"],
+  },
+  // The source gave no hours or days for each stage, so none are shown.
+  plan: {
+    text: "Start at home and build up.",
+    steps: [
+      "First: at home. Try one-to-one conversations somewhere quiet, TV and reading.",
+      "Then: short trips out and small groups.",
+      "Later: busy places, like restaurants and family meals.",
+    ],
+    note: "Don’t test them first at a big family dinner or a noisy café.",
+    ask: [["Notes for your audiologist", "notes"]],
+    escalate: "escalateFollowup",
+    sources: ["audiologist", "rnidUsed"],
+  },
+  notes: {
+    text: "Keep notes on what worked and what didn’t, and in which situations. Your audiologist can then adjust settings based on your real life.",
+    steps: ["Where was it hard?", "What sounded wrong?", "How many hours did you wear them?"],
+    note: "A notebook by your bed or chair works well. Take it to your follow-up.",
+    ask: [["Contact audiology", "followup"]],
+    escalate: "escalateFollowup",
+    sources: ["audiologist"],
+  },
+  followup: {
+    text: "You don’t have to wait for your planned appointment. Ask audiology for an earlier follow-up to adjust your hearing aids.",
+    contact: "followup",
+    ask: [["Preparing for your follow-up", "notes"]],
+    sources: ["trust", "nhsAids"],
+  },
+
   sound: {
     text: "Let’s check the simple things first.",
     steps: [
@@ -125,10 +187,48 @@ const ANSWERS = {
       ["Wipe the mould or soft tip with a damp cloth.", "wipe"],
       ["Check the tube is not blocked with wax or water.", "checkTube"],
       ["Open the battery drawer and leave the aid somewhere dry overnight.", "overnight"],
-      ["If the soft tip comes off, don’t push it back on. Use a new tube and tip.", "domeOff"],
     ],
     note: "Never get the hearing aid itself wet. The tube needs changing about every 6 months. " + SERVICE.dropIn,
+    ask: [["A dome came off", "dome"], ["Keep a spare parts kit", "spares"]],
     sources: ["trust"],
+  },
+
+  // A dome is the soft tip on a thin tube
+  dome: {
+    text: "The dome is the soft tip that goes in your ear. Did it stay in your ear?",
+    ask: [
+      ["Yes, it’s in my ear", "domeStuck"],
+      ["No, I have it or it’s lost", "domeNew"],
+      ["I’m not sure", "domeStuck"],
+    ],
+  },
+  domeStuck: {
+    text: "Don’t try to remove it yourself. Contact your GP or NHS 111, even if you are not sure it is there. Don’t put that hearing aid back in until your ear has been checked.",
+    urgent: "111",
+    note: "You can also call audiology on " + SERVICE.phone + ".",
+    sources: ["norfolk", "royalfree"],
+  },
+  domeNew: {
+    text: "Fit a new tube with a new dome already on it.",
+    steps: [
+      ["Don’t push the old dome back on. It could come off in your ear.", "domeOff"],
+      ["Find the right spare. Red is for your right ear, and blue is for your left.", "newTube"],
+      ["Take off the old tube. Some pull off and some unscrew, so check your leaflet.", "attachTube"],
+      ["Fit the new tube the same way. Check it is firm before you wear it.", "tubeOn"],
+    ],
+    note: "No spare, or not sure? Audiology can do it for you. " + SERVICE.dropIn,
+    ask: [["Book replacements", "parts"], ["Keep a spare parts kit", "spares"]],
+    sources: ["trust", "royalfree", "leicester"],
+  },
+  parts: {
+    text: "Ask audiology for new tubes and domes. Say which ear they are for, and ask for a spare set too.",
+    contact: "parts",
+    sources: ["trust"],
+  },
+  spares: {
+    text: SPARES,
+    ask: [["Ask for spares", "parts"]],
+    sources: ["wearer"],
   },
   fit: {
     text: "Which type of hearing aid do you have?",
@@ -188,6 +288,7 @@ const ANSWERS = {
     ask: [
       ["I’ve lost it", "lost"],
       ["It’s broken or damaged", "broken"],
+      ["A dome came off", "dome"],
       ["It just isn’t working", "sound"],
     ],
   },
@@ -195,6 +296,7 @@ const ANSWERS = {
     text: "Don’t worry, audiology can replace it. Have a good look first, in pockets, bedding and bags. Then contact audiology.",
     note: "There is usually a charge of £72 for each lost hearing aid. Some people don’t have to pay, so please ask.",
     contact: "lost",
+    ask: [["Keep a spare parts kit", "spares"]],
     sources: ["trust", "nhsAids"],
   },
   broken: {
@@ -205,6 +307,7 @@ const ANSWERS = {
     ],
     note: SERVICE.repairs,
     contact: "repair",
+    ask: [["Keep a spare parts kit", "spares"]],
     sources: ["trust", "nhsAids"],
   },
   noise: {
@@ -220,6 +323,7 @@ const ANSWERS = {
   speak: {
     text: "Of course. Here is how to reach a person in audiology.",
     contact: "general",
+    ask: [["Preparing for your follow-up", "notes"]],
     sources: ["trust"],
   },
 
@@ -228,6 +332,12 @@ const ANSWERS = {
     text: "I’m sorry that didn’t help. A person can take it from here.",
     contact: "repair",
     sources: ["trust"],
+  },
+  escalateFollowup: {
+    text: "I’m sorry that didn’t help. Please don’t struggle on alone. Ask audiology for an earlier follow-up, so they can change the settings.",
+    contact: "followup",
+    ask: [["Notes for your audiologist", "notes"]],
+    sources: ["trust", "nhsAids"],
   },
   hello: { text: "Hello! Choose a topic above, or type your question below." },
   thanks: { text: "You’re welcome. I’m here if you need anything else." },
@@ -253,6 +363,9 @@ function tidy(question) {
 function redFlag(q) {
   if (/swallow|\bate\b|\beaten\b/.test(q) && /batter/.test(q)) return "swallowed";
 
+  // Something stuck in the ear comes before pain, because the advice is specific.
+  if (/\b(stuck|stayed|left|still|lost)\b.*\bin (my|the|his|her|their) ear/.test(q) && /dome|\btip\b|\bbit\b|piece|part|rubber|stuck/.test(q)) return "domeStuck";
+
   // Ignore symptoms the person says they do not have, such as "no pain".
   const s = q.replace(/\b(no|not|without|isn't|doesn't|don't have|never)( any| have| really)?( ear)? (pain|painful|hurt|hurts|hurting|bleeding|discharge|dizzy|dizziness)\b/g, "");
   const aboutAid = /\baid\b|mould|dome|\btip\b|batter|\bwear|\bthem\b|put (it|them) in/.test(s);
@@ -269,12 +382,24 @@ function redFlag(q) {
 
 // The first match wins, so the order matters.
 const RULES = [
+  ["dome", /\b(domes?|soft tip)\b.*\b(off|lost|missing|gone|fell|broke|broken)\b|\b(lost|missing|broke|broken)\b.*\b(domes?|soft tip)\b/],
+  ["spares", /\bspares?\b|wax guards?/],
   ["lost", /\b(lost|misplaced|mislaid|missing|stolen|can't find|cannot find)\b/],
   ["broken", /\b(broken?|cracked|snapped|smashed|damaged|chewed|repairs?|trod|stood on|got wet|washing machine)\b/],
+  // Not wearing them comes first, so "too loud and I want to give up" is not treated as a volume problem.
   [
-    "adjust",
-    /\b(giv(e|ing)|gave|given) (it |them )?up\b|\bstop(ped|ping)? (wearing|using)\b|\b(don't|not|never|hardly|rarely|can't) (want to |like to |like |bear to |stand )?(wear|wearing|worn|use|using)\b|\b(not|don't|doesn't|isn't|aren't|didn't) (really |actually )?help|\bno (help|point|use|better|different)\b|\bget(ting)? used\b|\badjust|\btoo (loud|noisy)\b|\beverything\b.*\bloud|\bown voice\b|\bsounds? (strange|odd|weird|tinny|robotic|funny|harsh)\b|\bpointless\b|\bwaste of time\b|\bhate\b|\bbackground noise\b|\bfirst (few )?(days?|weeks?)\b/,
+    "giveup",
+    /\b(giv(e|ing)|gave|given) (it |them )?up\b|\bstop(ped|ping)? (wearing|using)\b|\b(don't|not|never|hardly|rarely|can't) (want to |like to |like |bear to |stand )?(wear|wearing|worn|use|using)\b|\b(not|don't|doesn't|isn't|aren't|didn't) (really |actually )?help|\bno (help|point|use|better|different)\b|\bpointless\b|\bwaste of time\b|\bhate\b/,
   ],
+  ["ownvoice", /\b(my|own) (own )?voice\b|\becho|\bbarrel\b|megaphone|\bboom(y|ing)?\b/],
+  ["tired", /\btired\b|\btiring\b|exhaust|worn out/],
+  ["plan", /build[\s-]?up|\bplan\b/],
+  ["notes", /\bnotes?\b|\bdiary\b|\bprepar(e|ing)\b/],
+  [
+    "sharp",
+    /\b(too|so|very|really) (loud|noisy)\b|\beverything\b.*\bloud|\bsharp\b|\bcrisp\b|\btinny\b|\bharsh\b|cutlery|\bdishes\b|\bpaper\b|\bbackground noise\b|\bsounds? (strange|odd|weird|robotic|funny)\b/,
+  ],
+  ["adjust", /\bget(ting)? used\b|\badjust|\bfirst (few )?(days?|weeks?)\b|\bnew to\b/],
   [
     "speak",
     /\b(speak|talk) (to|with) (someone|somebody|audiolog|a |an |the |staff|you\b)|\bcontact\b|\b(phone|telephone) number\b|\b(call|ring|phone|email|text) (audiolog|the |you\b|someone|somebody)|\bappointment\b|\breal person\b|\bhuman\b|\bfollow[\s-]?up\b|\bemail\b/,
@@ -284,7 +409,7 @@ const RULES = [
   ["noise", /buzz|crackl|rushing|humming|hissing/],
   ["charging", /\bcharg(e|er|ing)\b|recharg/],
   ["battery", /batter/],
-  ["cleaning", /\bclean|\bwax|earwax|\bwash|\bdirty\b|\btub(e|ing)\b|\bdome\b/],
+  ["cleaning", /\bclean|\bwax|earwax|\bwash|\bdirty\b|\btub(es?|ing)\b|\bdomes?\b/],
   ["sore", /\bsore\b|\bitch|\brub(s|bing)?\b/],
   ["fit", /\bfit(s|ting)?\b|comfort|\bloose\b|(fall|falls|fell|falling|slips?|slipping|comes|coming) out|\b(put|putting|get|insert)\b.*\bin\b/],
   ["phonetv", /\bphones?\b|telephone|\bmobile\b|\btv\b|telly|television|\bradio\b|\bloop\b|telecoil/],

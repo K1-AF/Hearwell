@@ -39,7 +39,7 @@ function hannah(text) {
   return reply;
 }
 
-// items: [label, what to do]
+// items: [label, what to do], or a line of text
 function addChoices(question, items) {
   choices = add(log, "div", "", "choices");
   choices.setAttribute("role", "group");
@@ -47,7 +47,12 @@ function addChoices(question, items) {
     add(choices, "p", question);
     choices.setAttribute("aria-label", question);
   }
-  for (const [label, action] of items) {
+  for (const item of items) {
+    if (typeof item === "string") {
+      add(choices, "p", item);
+      continue;
+    }
+    const [label, action] = item;
     const button = add(choices, "button", label, "choice");
     button.type = "button";
     button.addEventListener("click", action);
@@ -76,6 +81,7 @@ function addContact(reply, kind) {
     repair: "Hearing aid repair appointment",
     followup: "Earlier hearing aid follow-up",
     lost: "Lost hearing aid",
+    parts: "Replacement tubes and domes",
     general: "Hearing aid question",
   }[kind];
   const box = add(reply, "div", "", "contact");
@@ -84,8 +90,8 @@ function addContact(reply, kind) {
   addLink(box, "Text " + SERVICE.text, "sms:" + SERVICE.text.replace(/ /g, ""), "action");
   addLink(box, "Email audiology", `mailto:${SERVICE.email}?subject=${encodeURIComponent(subject)}`, "action");
   add(box, "p", SERVICE.email, "small");
-  if (kind === "repair") {
-    add(box, "p", SERVICE.repairs);
+  if (kind === "repair") add(box, "p", SERVICE.repairs);
+  if (kind === "repair" || kind === "parts") {
     add(box, "p", SERVICE.dropIn);
     add(box, "p", SERVICE.rnid);
   }
@@ -95,7 +101,9 @@ function addSources(reply, keys) {
   const line = add(reply, "p", keys.length > 1 ? "Sources: " : "Source: ", "small");
   keys.forEach((key, i) => {
     if (i) line.append("; ");
-    addLink(line, SOURCES[key].label, SOURCES[key].url);
+    const { label, url } = SOURCES[key];
+    if (url) addLink(line, label, url);
+    else line.append(label);
   });
 }
 
@@ -118,19 +126,21 @@ function showAnswer(question, id) {
   const finish = ["Finish", askFeedback];
   record("answer", id);
 
-  if (answer.ask) {
-    const next = answer.ask.map(([label, to]) => [label, () => showAnswer(label, to)]);
-    addChoices("", [...next, another]);
-  } else if (answer.steps || answer.contact) {
-    if (["escalate", "unknown"].includes(id)) addChoices("", [another, finish]);
-    else {
-      addChoices("Did this help?", [
-        ["That helped", () => { record("helped", id); helped(); }],
-        ["That didn’t help", () => { record("not helped", id); showAnswer("That didn’t help", "escalate"); }],
-        another,
-      ]);
-    }
-  } else addChoices("", [another]);
+  const next = (answer.ask || []).map(([label, to]) => [label, () => showAnswer(label, to)]);
+
+  // Advice has sources. Without them this is a question, a greeting or an emergency.
+  if (!answer.sources || answer.urgent) addChoices("", [...next, another]);
+  else if (id.startsWith("escalate") || id === "unknown") addChoices("", [...next, another, finish]);
+  else {
+    const noHelp = answer.escalate || "escalate";
+    addChoices("", [
+      ...next,
+      "Did this help?",
+      ["That helped", () => { record("helped", id); helped(); }],
+      ["That didn’t help", () => { record("not helped", id); showAnswer("That didn’t help", noHelp); }],
+      another,
+    ]);
+  }
 
   mine.scrollIntoView({ block: "start" });
 }

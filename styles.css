@@ -138,6 +138,9 @@ button {
 [data-topic="speak"] { grid-column: 1 / -1; background: var(--mist); border-color: var(--teal); }
 [data-topic="speak"] .icon { background: var(--teal); color: var(--paper); }
 
+.tip { margin-top: 1.5rem; padding: 1.25rem 1.5rem; background: #fdf1dc; border-radius: 1.25rem; }
+.tip strong { font-weight: 600; }
+
 /* Conversation */
 .log { display: flex; flex-direction: column; gap: 1.25rem; }
 .log:not(:empty) { padding-top: 2rem; }
