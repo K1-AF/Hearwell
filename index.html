@@ -15,6 +15,15 @@
     <h1>Hi, I’m Hearty Hannah.<br>How can I assist you today?</h1>
     <p>I’m here to help with hearing aids for age-related hearing loss, also called presbycusis.</p>
   </div>
+  <!-- Icons: Lucide, ISC licence, https://lucide.dev/license -->
+  <div class="topics" id="topics" role="group" aria-label="Choose a topic">
+    <button type="button" class="topic" data-topic="sound"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /><path d="m16.5 14.5 5-5" /><path d="m16.5 9.5 5 5" /></svg><span>No sound or low volume</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+    <button type="button" class="topic" data-topic="whistling"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v3" /><path d="M6 6v11" /><path d="M10 3v18" /><path d="M14 8v7" /><path d="M18 5v13" /><path d="M22 10v3" /></svg><span>Whistling or feedback</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+    <button type="button" class="topic" data-topic="battery"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 7-3 5h4l-3 5" /><path d="M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935" /><path d="M22 14v-4" /><path d="M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936" /></svg><span>Battery &amp; charging</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+    <button type="button" class="topic" data-topic="bluetooth"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17" /></svg><span>Bluetooth &amp; pairing</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+    <button type="button" class="topic" data-topic="cleaning"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></svg><span>Cleaning &amp; care</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+    <button type="button" class="topic" data-topic="fit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0" /><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4" /></svg><span>Fit &amp; comfort</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+  </div>
   </div>
   <svg class="hannah" viewBox="0 0 320 340" role="img" aria-label="Hannah, a smiling woman with silver hair, wearing a hearing aid">
     <!-- hair behind -->
@@ -45,7 +54,7 @@
   </svg>
 </main>
 <form id="form" autocomplete="off">
-  <label for="question">Type your question</label>
+  <label for="question">Or type your question</label>
   <div class="row">
     <input id="question" type="text" maxlength="300" enterkeyhint="send" placeholder="How do I increase the sound?">
     <button type="submit">Send</button>
