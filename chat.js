@@ -1,102 +1,10 @@
-// Hannah's built-in answers. The first entry whose pattern matches is used,
-// so urgent symptoms come first and general "sound" questions come last.
-// "topic" links an answer to the button with the same data-topic in index.html.
-const ANSWERS = [
-  {
-    match: /sudden.*(hear|deaf|loss)|(hear|deaf|loss).*sudden|\bpain|hurt|bleed|blood|dizz|discharge/,
-    text: "Please get medical help for this today. Sudden hearing loss is an emergency, and quick treatment matters. Pain, bleeding, discharge or dizziness also need a doctor.",
-  },
-  {
-    topic: "whistling",
-    match: /whistl|squeal|feedback|screech/,
-    text: "Whistling often means the hearing aid is not sitting snugly.",
-    steps: [
-      "Take it out and put it back in gently.",
-      "Turn the volume down a little.",
-      "If it still whistles, ask your hearing clinic to check the fit and look for earwax.",
-    ],
-  },
-  {
-    topic: "battery",
-    match: /batter|recharg|charger|charging/,
-    text: "First check which type you have.",
-    steps: [
-      "Rechargeable: place it in its charger overnight and check that the light comes on.",
-      "Replaceable battery: open the small door, take out the old battery, and peel the sticker off the new one.",
-      "Wait one minute, put the new battery in, and close the door.",
-    ],
-    note: "Keep batteries away from children and pets. If one is swallowed, get emergency help right away.",
-  },
-  {
-    topic: "bluetooth",
-    match: /bluetooth|\bpairing|\bpair (it|my|them|with|to)\b|connect|stream/,
-    text: "Pairing links your hearing aids to your phone. Not every hearing aid has Bluetooth, so check your user guide first.",
-    steps: [
-      "Turn on Bluetooth in your phone’s settings.",
-      "Switch your hearing aids off and on again, and keep them close to the phone.",
-      "Choose your hearing aids when their name appears on the phone.",
-    ],
-    note: "On some phones you do this in the Accessibility settings or the hearing aid’s own app. If they don’t appear, ask your hearing clinic for help.",
-  },
-  {
-    topic: "fit",
-    match: /\bfit(s|ting)?\b|comfort|\bsore|\bitch|\brub(s|bing)?\b|loose|(fall|fell|falls|falling|slip|slips|slipping) out/,
-    text: "A hearing aid should feel snug, but it should not hurt.",
-    steps: [
-      "Take it out and check you have the correct side. Red is usually right and blue is usually left.",
-      "Put it back in gently, without forcing it.",
-      "If it is new, wear it for short periods and build up slowly.",
-    ],
-    note: "If it is painful, or your skin is sore, stop wearing it and contact your hearing clinic.",
-  },
-  {
-    topic: "sound",
-    match: /no sound|not work|stopped work|(isn't|doesn't|won't) (work|turn on|switch on)|broken|dead/,
-    text: "Let’s check the simple things first.",
-    steps: [
-      "Make sure it is switched on and the battery door is closed.",
-      "Charge it, or put in a new battery.",
-      "Turn the volume up, one step at a time.",
-      "Look for earwax blocking the sound opening, and wipe it away with a dry cloth.",
-    ],
-    note: "If there is still no sound, or it is still too quiet, contact your hearing clinic.",
-  },
-  {
-    topic: "cleaning",
-    match: /clean|\bwax|earwax|wash|dirty/,
-    text: "Clean your hearing aid once a day.",
-    steps: [
-      "Wipe it with a soft, dry cloth.",
-      "Brush away any earwax with the small brush that came with it.",
-      "Keep it dry. Do not use water or cleaning sprays on it.",
-    ],
-  },
-  {
-    match: /volume|loud|quiet|sound|turn (it )?(up|down)|can't hear|cannot hear|hard to hear/,
-    text: "You can change the volume in one of these ways. It depends on your model.",
-    steps: [
-      "Press the button on the hearing aid. Many have one end for louder and one for quieter.",
-      "Or use its phone app or remote control, if you have one.",
-      "Change it one step at a time until it feels comfortable.",
-    ],
-    note: "If you can’t find a volume control, or it is still not right, ask your hearing clinic to adjust it.",
-  },
-];
-
-const UNKNOWN = {
-  text: "I’m sorry, I don’t know that one yet. I can help with sound and volume, whistling, batteries, Bluetooth, cleaning, and fit. For anything else, please ask your hearing clinic.",
-};
-
-function findAnswer(question) {
-  const q = question.toLowerCase().replace(/’/g, "'");
-  return ANSWERS.find((a) => a.match.test(q)) || UNKNOWN;
-}
-
+// Shows Hannah's answers. What she says, and why, is in answers.js.
 const log = document.getElementById("log");
 const form = document.getElementById("form");
 const input = document.getElementById("question");
+let choices = null; // the buttons under the newest answer
 
-// textContent is used throughout, so typed text is never treated as HTML.
+// textContent is used for all words, so typed text is never treated as HTML.
 function add(parent, tag, text, className) {
   const el = document.createElement(tag);
   if (text) el.textContent = text;
@@ -105,37 +13,183 @@ function add(parent, tag, text, className) {
   return el;
 }
 
-const again = document.createElement("button");
-again.type = "button";
-again.className = "again";
-again.textContent = "Choose another topic";
-again.addEventListener("click", () => {
-  const topics = document.getElementById("topics");
-  topics.scrollIntoView({ block: "start" });
-  topics.querySelector("button").focus({ preventScroll: true });
-});
+function addLink(parent, text, href, className) {
+  const link = add(parent, "a", text, className);
+  link.href = href;
+  if (href.startsWith("http")) {
+    link.target = "_blank";
+    link.rel = "noopener";
+  }
+  return link;
+}
 
-function showAnswer(question, answer) {
+function you(text) {
+  if (choices) choices.remove();
+  choices = null;
   const mine = add(log, "div", "", "bubble mine");
   add(mine, "p", "You", "who");
-  add(mine, "p", question);
+  add(mine, "p", text);
+  return mine;
+}
 
+function hannah(text) {
   const reply = add(log, "div", "", "bubble");
   add(reply, "p", "Hannah", "who");
-  add(reply, "p", answer.text);
-  if (answer.steps) {
-    const list = add(reply, "ol");
-    answer.steps.forEach((step) => add(list, "li", step));
-  }
-  if (answer.note) add(reply, "p", answer.note);
+  add(reply, "p", text);
+  return reply;
+}
 
-  log.append(again); // always sits below the newest answer
+// items: [label, what to do]
+function addChoices(question, items) {
+  choices = add(log, "div", "", "choices");
+  choices.setAttribute("role", "group");
+  if (question) {
+    add(choices, "p", question);
+    choices.setAttribute("aria-label", question);
+  }
+  for (const [label, action] of items) {
+    const button = add(choices, "button", label, "choice");
+    button.type = "button";
+    button.addEventListener("click", action);
+  }
+}
+
+function addSteps(reply, steps) {
+  const list = add(reply, "ol", "", "steps");
+  for (const step of steps) {
+    const [text, picture] = Array.isArray(step) ? step : [step];
+    const item = add(list, "li");
+    add(item, "span", text);
+    if (!picture) continue;
+    const [description, drawing] = PICTURES[picture];
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 160 120");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", description);
+    svg.innerHTML = drawing; // our own fixed drawings from pictures.js
+    item.append(svg);
+  }
+}
+
+function addContact(reply, kind) {
+  const subject = {
+    repair: "Hearing aid repair appointment",
+    followup: "Earlier hearing aid follow-up",
+    lost: "Lost hearing aid",
+    general: "Hearing aid question",
+  }[kind];
+  const box = add(reply, "div", "", "contact");
+  add(box, "p", SERVICE.name, "who");
+  addLink(box, "Call " + SERVICE.phone, "tel:" + SERVICE.phone.replace(/ /g, ""), "action");
+  addLink(box, "Text " + SERVICE.text, "sms:" + SERVICE.text.replace(/ /g, ""), "action");
+  addLink(box, "Email audiology", `mailto:${SERVICE.email}?subject=${encodeURIComponent(subject)}`, "action");
+  add(box, "p", SERVICE.email, "small");
+  if (kind === "repair") {
+    add(box, "p", SERVICE.repairs);
+    add(box, "p", SERVICE.dropIn);
+    add(box, "p", SERVICE.rnid);
+  }
+}
+
+function addSources(reply, keys) {
+  const line = add(reply, "p", keys.length > 1 ? "Sources: " : "Source: ", "small");
+  keys.forEach((key, i) => {
+    if (i) line.append("; ");
+    addLink(line, SOURCES[key].label, SOURCES[key].url);
+  });
+}
+
+function showAnswer(question, id) {
+  const answer = ANSWERS[id];
+  const mine = you(question);
+  const reply = hannah(answer.text);
+
+  if (answer.urgent) {
+    reply.classList.add("urgent");
+    addLink(reply, "Call " + answer.urgent, "tel:" + answer.urgent, "action");
+    if (answer.urgent === "111") addLink(reply, "Use NHS 111 online", "https://111.nhs.uk", "action");
+  }
+  if (answer.steps) addSteps(reply, answer.steps);
+  if (answer.note) add(reply, "p", answer.note);
+  if (answer.contact) addContact(reply, answer.contact);
+  if (answer.sources) addSources(reply, answer.sources);
+
+  const another = ["Choose another topic", chooseTopic];
+  const finish = ["Finish", askFeedback];
+  record("answer", id);
+
+  if (answer.ask) {
+    const next = answer.ask.map(([label, to]) => [label, () => showAnswer(label, to)]);
+    addChoices("", [...next, another]);
+  } else if (answer.steps || answer.contact) {
+    if (["escalate", "unknown"].includes(id)) addChoices("", [another, finish]);
+    else {
+      addChoices("Did this help?", [
+        ["That helped", () => { record("helped", id); helped(); }],
+        ["That didn’t help", () => { record("not helped", id); showAnswer("That didn’t help", "escalate"); }],
+        another,
+      ]);
+    }
+  } else addChoices("", [another]);
+
   mine.scrollIntoView({ block: "start" });
 }
 
+function helped() {
+  const mine = you("That helped");
+  hannah("I’m glad that helped. Is there anything else you need?");
+  addChoices("", [["Choose another topic", chooseTopic], ["No, I’m finished", askFeedback]]);
+  mine.scrollIntoView({ block: "start" });
+}
+
+function chooseTopic() {
+  const topics = document.getElementById("topics");
+  topics.scrollIntoView({ block: "start" });
+  topics.querySelector("button").focus({ preventScroll: true });
+}
+
+// ---------- Feedback ----------
+function askFeedback() {
+  const mine = you("I’m finished");
+  hannah("Thank you for talking with me. Was Hearwell useful today?");
+  addChoices("", [["👍 Yes, useful", () => askComment("useful")], ["👎 No, not useful", () => askComment("not useful")]]);
+  mine.scrollIntoView({ block: "start" });
+}
+
+function askComment(rating) {
+  record("rating", rating);
+  const mine = you(rating === "useful" ? "👍 Yes, useful" : "👎 No, not useful");
+  hannah("Thank you. You can add a comment, or skip this.");
+  choices = add(log, "form", "", "choices comment");
+  const label = add(choices, "label", "Your comment (optional). Please don’t include your name or health details.");
+  const box = add(choices, "textarea");
+  label.htmlFor = box.id = "comment";
+  box.rows = 3;
+  box.maxLength = 500;
+  const send = add(choices, "button", "Send comment", "choice");
+  const skip = add(choices, "button", "Skip", "choice");
+  skip.type = "button";
+  const end = (said) => {
+    const last = you(said);
+    hannah("Thank you. Take care, and come back any time.");
+    addChoices("", [["Choose another topic", chooseTopic]]);
+    last.scrollIntoView({ block: "start" });
+  };
+  send.type = "submit";
+  choices.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const comment = box.value.trim();
+    if (!comment) return end("Skip");
+    record("comment", comment);
+    end(comment);
+  });
+  skip.addEventListener("click", () => end("Skip"));
+  mine.scrollIntoView({ block: "start" });
+}
+
+// ---------- Asking ----------
 document.querySelectorAll(".topic").forEach((button) => {
-  const answer = ANSWERS.find((a) => a.topic === button.dataset.topic);
-  button.addEventListener("click", () => showAnswer(button.textContent.trim(), answer));
+  button.addEventListener("click", () => showAnswer(button.textContent.trim(), button.dataset.topic));
 });
 
 form.addEventListener("submit", (event) => {
