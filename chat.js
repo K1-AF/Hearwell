@@ -116,8 +116,6 @@ again.addEventListener("click", () => {
 });
 
 function showAnswer(question, answer) {
-  document.body.classList.add("chatting");
-
   const mine = add(log, "div", "", "bubble mine");
   add(mine, "p", "You", "who");
   add(mine, "p", question);

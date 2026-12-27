@@ -10,11 +10,42 @@
 <body>
 <header>Hearwell</header>
 <main>
-  <div class="log" id="log" role="log" aria-label="Chat with Hannah">
-  <div class="bubble greeting">
-    <h1>Hi, I’m Hearty Hannah.<br>How can I assist you today?</h1>
-    <p>I’m here to help with hearing aids for age-related hearing loss, also called presbycusis.</p>
+<div class="welcome">
+  <div class="hello">
+    <svg class="hannah" viewBox="0 0 320 340" role="img" aria-label="Hannah, a smiling woman with silver hair, wearing a hearing aid">
+      <!-- hair behind -->
+      <path d="M78 150C66 62 112 22 164 22s96 42 84 126c-3 34-14 58-34 66H110c-20-8-29-32-32-64Z" fill="#c3ccd6"/>
+      <!-- cardigan, blouse, neck -->
+      <path d="M22 340c2-66 38-94 98-104h80c60 10 96 38 98 104Z" fill="#c8432f"/>
+      <path d="M120 236l40 78 40-78Z" fill="#fff"/>
+      <path d="M134 196h52v42c-6 16-46 16-52 0Z" fill="#dc9d78"/>
+      <!-- ears and face -->
+      <ellipse cx="92" cy="146" rx="13" ry="19" fill="#e5aa86"/>
+      <ellipse cx="228" cy="146" rx="13" ry="19" fill="#e5aa86"/>
+      <path d="M94 126c0-46 28-70 66-70s66 24 66 70c0 56-30 90-66 90s-66-34-66-90Z" fill="#f2bf9d"/>
+      <!-- fringe -->
+      <path d="M88 134c-4-60 32-90 78-88 44 2 70 34 66 88-14-10-24-26-28-46-26 18-66 22-90 14-6 14-14 24-26 32Z" fill="#dfe5eb"/>
+      <!-- hearing aid, behind her ear -->
+      <path d="M224 126c10-13 26-5 24 13-1 14-6 22-12 26-6 3-10-3-7-8 5-7 7-13 6-19-1-5-6-6-11-12Z" fill="#12305a"/>
+      <path d="M226 128c-8 6-9 14-4 22" fill="none" stroke="#12305a" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="222" cy="151" r="4.500" fill="#12305a"/>
+      <!-- features -->
+      <g fill="none" stroke="#3a2a28" stroke-width="4" stroke-linecap="round">
+        <path d="M121 143q11-11 22 0M177 143q11-11 22 0"/>
+        <path d="M160 150q-7 16 2 18" stroke="#c07f5c"/>
+      </g>
+      <path d="M133 178q27 8 54 0c-4 32-50 32-54 0Z" fill="#8f2a25"/>
+      <path d="M138 180q22 6 44 0l-3 7q-19 5-38 0Z" fill="#fff"/>
+      <circle cx="116" cy="168" r="11" fill="#e98f76" opacity=".45"/>
+      <circle cx="204" cy="168" r="11" fill="#e98f76" opacity=".45"/>
+    </svg>
+    <div class="greeting">
+      <h1>Hi, I’m Hearty Hannah.<br>How can I assist you today?</h1>
+      <p>I’m here to help with hearing aids for age-related hearing loss, also called presbycusis.</p>
+    </div>
   </div>
+</div>
+<div class="content">
   <!-- Icons: Lucide, ISC licence, https://lucide.dev/license -->
   <div class="topics" id="topics" role="group" aria-label="Choose a topic">
     <button type="button" class="topic" data-topic="sound"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /><path d="m16.5 14.5 5-5" /><path d="m16.5 9.5 5 5" /></svg><span>No sound or low volume</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
@@ -24,45 +55,18 @@
     <button type="button" class="topic" data-topic="cleaning"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></svg><span>Cleaning &amp; care</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
     <button type="button" class="topic" data-topic="fit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0" /><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4" /></svg><span>Fit &amp; comfort</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
   </div>
-  </div>
-  <svg class="hannah" viewBox="0 0 320 340" role="img" aria-label="Hannah, a smiling woman with silver hair, wearing a hearing aid">
-    <!-- hair behind -->
-    <path d="M78 150C66 62 112 22 164 22s96 42 84 126c-3 34-14 58-34 66H110c-20-8-29-32-32-64Z" fill="#c3ccd6"/>
-    <!-- cardigan, blouse, neck -->
-    <path d="M22 340c2-66 38-94 98-104h80c60 10 96 38 98 104Z" fill="#c8432f"/>
-    <path d="M120 236l40 78 40-78Z" fill="#fff"/>
-    <path d="M134 196h52v42c-6 16-46 16-52 0Z" fill="#dc9d78"/>
-    <!-- ears and face -->
-    <ellipse cx="92" cy="146" rx="13" ry="19" fill="#e5aa86"/>
-    <ellipse cx="228" cy="146" rx="13" ry="19" fill="#e5aa86"/>
-    <path d="M94 126c0-46 28-70 66-70s66 24 66 70c0 56-30 90-66 90s-66-34-66-90Z" fill="#f2bf9d"/>
-    <!-- fringe -->
-    <path d="M88 134c-4-60 32-90 78-88 44 2 70 34 66 88-14-10-24-26-28-46-26 18-66 22-90 14-6 14-14 24-26 32Z" fill="#dfe5eb"/>
-    <!-- hearing aid, behind her ear -->
-    <path d="M224 126c10-13 26-5 24 13-1 14-6 22-12 26-6 3-10-3-7-8 5-7 7-13 6-19-1-5-6-6-11-12Z" fill="#12305a"/>
-    <path d="M226 128c-8 6-9 14-4 22" fill="none" stroke="#12305a" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="222" cy="151" r="4.500" fill="#12305a"/>
-    <!-- features -->
-    <g fill="none" stroke="#3a2a28" stroke-width="4" stroke-linecap="round">
-      <path d="M121 143q11-11 22 0M177 143q11-11 22 0"/>
-      <path d="M160 150q-7 16 2 18" stroke="#c07f5c"/>
-    </g>
-    <path d="M133 178q27 8 54 0c-4 32-50 32-54 0Z" fill="#8f2a25"/>
-    <path d="M138 180q22 6 44 0l-3 7q-19 5-38 0Z" fill="#fff"/>
-    <circle cx="116" cy="168" r="11" fill="#e98f76" opacity=".45"/>
-    <circle cx="204" cy="168" r="11" fill="#e98f76" opacity=".45"/>
-  </svg>
+  <div class="log" id="log" role="log" aria-label="Chat with Hannah"></div>
+</div>
 </main>
 <form id="form" aria-label="Ask a question" autocomplete="off">
-  <div class="ask">
-    <label for="question">Or ask your own question</label>
-    <p id="voice-status" role="status"></p>
-  </div>
-  <div class="row">
-    <input id="question" type="text" maxlength="300" enterkeyhint="send" placeholder="How do I increase the sound?">
+  <p id="voice-status" role="status"></p>
+  <div class="bar">
+    <svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg>
+    <label class="hidden-label" for="question">Type your question here</label>
+    <input id="question" type="text" maxlength="300" enterkeyhint="send" placeholder="Type your question here...">
     <!-- Shown by voice.js only in browsers that can turn speech into text. -->
     <button type="button" id="speak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19v3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><rect x="9" y="2" width="6" height="13" rx="3" /></svg><span>Speak</span></button>
-    <button type="submit">Send</button>
+    <button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /><path d="M20.7 3.3 9.34 14.66" /></svg><span>Send</span></button>
   </div>
 </form>
 <script src="chat.js"></script>

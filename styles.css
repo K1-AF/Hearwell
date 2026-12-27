@@ -1,22 +1,25 @@
 @font-face {
-  font-family: "Atkinson Hyperlegible";
-  src: url("fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fonts/atkinson-hyperlegible-next-latin-400-normal.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
-  font-family: "Atkinson Hyperlegible";
-  src: url("fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
-  font-weight: 700;
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fonts/atkinson-hyperlegible-next-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
   font-display: swap;
 }
 
 :root {
-  --ink: #0f2747;
-  --sky: #a9d0ee;
+  --ink: #16293d;
+  --soft-ink: #44566a;
+  --teal: #17605b;
+  --mist: #d5efec;
+  --card: #eaeff1;
+  --card-hover: #dce4e7;
+  --line: #7c8f9b;
   --paper: #fff;
-  --button: #c4cad1;
-  --button-hover: #b0b8c1;
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -28,188 +31,99 @@ body {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  background: var(--sky);
+  background: var(--paper);
   color: var(--ink);
-  font: 400 1.375rem/1.5 "Atkinson Hyperlegible", Verdana, sans-serif;
+  font: 400 1.375rem/1.5 "Atkinson Hyperlegible Next", Verdana, sans-serif;
 }
 
-header {
-  padding: 1.25rem 1.5rem;
-  font-size: 1.5rem;
-  font-weight: 700;
+main { flex: 1; }
+
+.hello, .content, .bar, #voice-status {
+  width: 100%;
+  max-width: 61rem;
+  margin: 0 auto;
 }
+
+/* Welcome: Hannah and her greeting on a pale teal band. */
+header, .welcome { background: var(--mist); }
+header {
+  padding: 1rem max(1.5rem, (100% - 61rem) / 2);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.welcome { padding: 0 1.5rem 1.5rem; }
+.hello { display: flex; flex-direction: column; }
 
 /* On phones Hannah stands on top of her greeting. */
-main {
-  flex: 1;
-  width: 100%;
-  max-width: 76rem;
-  margin: 0 auto;
-  padding: 0 1.5rem 2rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.hannah {
+  display: block;
+  align-self: flex-end;
+  width: 7.5rem;
+  height: auto;
+  margin: -3.25rem 1rem 0 0;
 }
 
-.log {
-  width: 100%;
-  max-width: 48rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.bubble {
+.greeting {
   position: relative;
-  scroll-margin-top: 1rem;
-  overflow-wrap: anywhere;
-  padding: 1.75rem;
+  padding: 1.5rem;
   background: var(--paper);
   border-radius: 1.5rem;
 }
+.greeting p { margin-top: 0.75rem; }
 
 h1 {
-  font-size: clamp(2rem, 1.5rem + 1.8vw, 2.625rem);
+  font-size: clamp(1.875rem, 1.5rem + 1.5vw, 2.5rem);
+  font-weight: 600;
   line-height: 1.2;
   text-wrap: balance;
 }
 
-.bubble p { margin-top: 1rem; }
+main > .content { max-width: 64rem; padding: 1.5rem; }
 
-.bubble ol { margin-top: 0.75rem; padding-left: 1.75rem; }
-.bubble li + li { margin-top: 0.5rem; }
-.who { font-weight: 700; }
-.bubble .who { margin: 0; }
-
-.mine {
-  align-self: flex-end;
-  max-width: 85%;
-  padding: 1.25rem 1.75rem;
-  background: var(--ink);
-  color: var(--paper);
-}
-
-form {
-  padding: 1rem 1.5rem 1.5rem;
-  background: var(--paper);
-  border-top: 3px solid var(--ink);
-}
-
-.ask, .row { max-width: 73rem; margin: 0 auto; }
-form label { font-weight: 700; }
-
-.ask { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
-
-.row {
-  margin-top: 0.5rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-input, form button {
-  min-height: 3.5rem;
-  border: 3px solid var(--ink);
-  border-radius: 0.75rem;
-  font: inherit;
-  color: var(--ink);
-}
-
-input { flex: 1 1 100%; min-width: 0; padding: 0 1rem; background: var(--paper); }
-input::placeholder { color: #44546a; opacity: 1; }
-
-form button {
-  flex: 1;
-  padding: 0 1.5rem;
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 700;
-  cursor: pointer;
-}
-form button:hover { background: #1d4478; }
-
-#speak {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.625rem;
-  background: var(--button);
-  color: var(--ink);
-}
-#speak[hidden] { display: none; }
-#speak:hover { background: var(--button-hover); }
-#speak svg {
+.topic svg, .bar svg {
   flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#speak.listening { background: #b23421; border-color: #b23421; color: var(--paper); }
 
-input:focus-visible, button:focus-visible {
-  outline: 4px solid var(--ink);
-  outline-offset: 4px;
-  box-shadow: 0 0 0 4px var(--paper);
+button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
 }
 
-/* A raised edge that presses down, so buttons clearly look touchable. */
-button { box-shadow: 0 5px 0 var(--ink); }
-button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
-form button[type="submit"] { box-shadow: 0 5px 0 #5b7596; }
-form button[type="submit"]:active { box-shadow: 0 1px 0 #5b7596; }
-button:focus-visible, form button[type="submit"]:focus-visible { box-shadow: 0 0 0 4px var(--paper); }
-
-.hannah {
-  display: block;
-  order: -1;
-  align-self: flex-end;
-  width: 8rem;
-  margin: -3.5rem 1.5rem 0 0;
-  height: auto;
-}
-
+/* Topic buttons */
 .topics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: 1.125rem 1rem;
-  scroll-margin-top: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 0.875rem 1.25rem;
 }
 
 .topic, .again {
-  border: 3px solid var(--ink);
+  background: var(--card);
+  border: 2px solid var(--line);
   border-radius: 1.25rem;
-  background: var(--button);
-  color: var(--ink);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
+  box-shadow: 0 2px 5px rgb(22 41 61 / 0.18);
 }
-.topic:hover, .again:hover { background: var(--button-hover); }
+.topic:hover, .again:hover { background: var(--card-hover); border-color: var(--teal); }
+.topic:active, .again:active { transform: translateY(2px); box-shadow: none; }
 
 .topic {
   display: flex;
   align-items: center;
-  gap: 0.875rem;
-  min-height: 5rem;
-  padding: 0.75rem 1rem;
+  gap: 1rem;
+  min-height: 4.75rem;
+  padding: 0.625rem 1.25rem 0.625rem 0.875rem;
   line-height: 1.25;
   text-align: left;
 }
 .topic span { flex: 1; }
-.topic svg {
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.25;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.icon { width: 3.25rem; height: 3.25rem; padding: 0.5rem; border-radius: 0.875rem; }
-.chevron { width: 1.75rem; height: 1.75rem; }
+.icon { width: 3.25rem; height: 3.25rem; padding: 0.625rem; border-radius: 1rem; }
+.topic .chevron { width: 1.75rem; height: 1.75rem; color: var(--soft-ink); }
 
 [data-topic="sound"] .icon { background: #dff5f0; color: #1f6f69; }
 [data-topic="whistling"] .icon { background: #eee8fd; color: #6541b5; }
@@ -218,48 +132,129 @@ button:focus-visible, form button[type="submit"]:focus-visible { box-shadow: 0 0
 [data-topic="cleaning"] .icon { background: #fbe8ef; color: #a83c68; }
 [data-topic="fit"] .icon { background: #e2f5e8; color: #2b7040; }
 
+/* Conversation */
+.log { display: flex; flex-direction: column; gap: 1.25rem; }
+.log:not(:empty) { padding-top: 2rem; }
+
+.bubble {
+  align-self: flex-start;
+  max-width: 48rem;
+  padding: 1.5rem;
+  background: var(--mist);
+  border-radius: 1.5rem;
+  overflow-wrap: anywhere;
+}
+.bubble p { margin-top: 0.75rem; }
+.bubble .who { margin: 0; font-weight: 600; }
+.bubble ol { margin-top: 0.75rem; padding-left: 1.75rem; }
+.bubble li + li { margin-top: 0.5rem; }
+
+.bubble.mine {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 1rem 1.5rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+.mine p { margin-top: 0.25rem; }
+
 .again { align-self: flex-start; min-height: 3.5rem; padding: 0.5rem 1.5rem; }
 
-/* Side by side when there is room: Hannah on the left, speaking right. */
+/* Question bar */
+form { padding: 0.5rem 1.5rem 1.5rem; background: var(--paper); }
+
+#voice-status:not(:empty) { padding: 0 0.5rem 0.5rem; font-weight: 600; }
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 1.5rem;
+}
+
+.bar .chat-icon { width: 2rem; height: 2rem; margin-left: 0.25rem; color: var(--soft-ink); }
+
+.hidden-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+input {
+  flex: 1 1 calc(100% - 3.5rem);
+  min-width: 0;
+  min-height: 3.5rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+input::placeholder { color: var(--soft-ink); opacity: 1; }
+
+.bar button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3.5rem;
+  padding: 0 1rem;
+  border: 2px solid var(--teal);
+  border-radius: 1rem;
+  background: var(--teal);
+  color: var(--paper);
+}
+.bar button svg { width: 1.75rem; height: 1.75rem; }
+.bar button:hover { background: #0f4844; }
+
+.bar #speak { background: var(--paper); color: var(--teal); }
+.bar #speak:hover { background: var(--mist); }
+.bar #speak[hidden] { display: none; }
+.bar #speak.listening { background: #9c2b1a; border-color: #9c2b1a; color: var(--paper); }
+
+input:focus-visible, button:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Wider screens: Hannah beside her greeting, question bar always in view. */
 @media (min-width: 56rem) {
-  html { scroll-padding-bottom: 10rem; } /* keep focus clear of the question bar */
-  main {
-    flex-direction: row-reverse;
-    justify-content: center;
-    align-items: flex-end;
-    gap: 3rem;
-    padding-bottom: 0;
-  }
-  .log { flex: 1; align-self: center; padding-bottom: 1.5rem; }
-  .chatting .log { align-self: flex-start; }
-  .greeting { padding: 1.75rem 2rem; }
+  html { scroll-padding-bottom: 9rem; } /* keep focus clear of the bar */
+  .welcome { padding-bottom: 0; }
+  .hello { flex-direction: row; align-items: flex-end; gap: 2.5rem; }
+  .hannah { flex: none; width: 12rem; margin: -2rem 0 0; }
+  .greeting { flex: 1; margin-bottom: 1.5rem; padding: 1.25rem 1.75rem; }
   .greeting::after {
     content: "";
     position: absolute;
-    top: 65%;
+    top: 45%;
     right: calc(100% - 1px);
     border: solid transparent;
-    border-width: 0 1.75rem 1.75rem 0;
+    border-width: 0 1.5rem 1.5rem 0;
     border-right-color: var(--paper);
   }
-  .hannah {
-    order: 0;
-    align-self: auto;
-    margin: 0;
-    flex: 0 0 22rem;
-    width: 22rem;
-    position: sticky;
-    bottom: 8.75rem; /* height of the question bar */
-  }
-  form { position: sticky; bottom: 0; min-height: 8.75rem; }
-  .row { flex-wrap: nowrap; }
+  form { position: sticky; bottom: 0; }
+  .bar { flex-wrap: nowrap; }
   input { flex: 1; }
-  form button { flex: none; min-width: 9.5rem; }
+  .bar button { flex: none; min-width: 8.5rem; }
 }
 
-/* Very short screens: let the question bar scroll away. */
+/* Very short screens: let the bar scroll away. */
 @media (max-height: 36rem) {
   html { scroll-padding-bottom: 1rem; }
   form { position: static; }
-  .hannah { bottom: 0; }
+}
+
+/* Narrow phones: give the question box the full width. */
+@media (max-width: 30rem) {
+  .bar .chat-icon { display: none; }
+  input { flex-basis: 100%; }
 }
