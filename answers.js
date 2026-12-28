@@ -19,6 +19,26 @@ const SOURCES = {
   audiologist: { label: "Interview with an audiologist for this project" },
   wearer: { label: "Interview with a hearing aid user for this project" },
   norfolk: { label: "Norfolk and Norwich University Hospitals, Audiology FAQs", url: "https://www.nnuh.nhs.uk/departments/audiology/faqs/" },
+  berkshire: {
+    label: "Berkshire Healthcare, Hearing aid open fit leaflet",
+    url: "https://www.berkshirehealthcare.nhs.uk/media/0vlfkhtd/hearing-aid-open-fit-leaflet.pdf",
+  },
+  masks: {
+    label: "Royal Berkshire, Wearing a face mask with hearing aids",
+    url: "https://www.royalberkshire.nhs.uk/media/qwqnhxwd/wearing-a-face-mask_covering-with-hearing-aids_pa-26_sep26.pdf",
+  },
+  lincolnshire: {
+    label: "United Lincolnshire Hospitals, Audiology frequently asked questions",
+    url: "https://www.ulh.nhs.uk/services/audiology/childrens-audiology-services/frequently-asked-questions/",
+  },
+  imperial: {
+    label: "Imperial College Healthcare, Hearing aid batteries",
+    url: "https://www.imperial.nhs.uk/-/media/website/patient-information-leaflets/audiology/hearing-aid-batteries.pdf",
+  },
+  dementia: {
+    label: "Norfolk and Norwich University Hospitals, Hearing loss and dementia",
+    url: "https://www.nnuh.nhs.uk/departments/audiology/hearing-loss-and-dementia/",
+  },
   royalfree: {
     label: "Royal Free London, Hearing aid fittings with a thin tube",
     url: "https://www.royalfree.nhs.uk/patients-and-visitors/patient-information-leaflets/hearing-aid-fittings-with-a-thin-tube",
@@ -88,6 +108,7 @@ const ANSWERS = {
       ["I feel tired", "tired"],
       ["My own voice sounds odd", "ownvoice"],
       ["I want to give up", "giveup"],
+      ["Daily life: showers, sleep, glasses", "daily"],
     ],
   },
   sharp: {
@@ -143,6 +164,97 @@ const ANSWERS = {
     sources: ["trust", "nhsAids"],
   },
 
+  // Daily life
+  daily: {
+    text: "What would you like to know about?",
+    ask: [
+      ["Showers, baths and swimming", "water"],
+      ["My hearing aid got wet", "wet"],
+      ["Sleeping", "sleeping"],
+      ["Glasses or a face mask", "glasses"],
+      ["Exercise", "exercise"],
+    ],
+  },
+  water: {
+    text: "No, take your hearing aids out before a shower, bath or swim. Take them out before you wash your hair or use hairspray too. Water can damage them.",
+    note: "Leave them somewhere dry, away from the bathroom. Put them back in when your ears and hair are dry.",
+    ask: [["My hearing aid got wet", "wet"]],
+    sources: ["trust", "berkshire"],
+  },
+  wet: {
+    text: "Take it out and dry it as soon as you can.",
+    steps: [
+      ["Open the battery drawer and take out the battery.", "drawerOpen"],
+      ["Dry the hearing aid with a soft, dry cloth.", "wipe"],
+      ["Leave the drawer open overnight, somewhere warm and dry.", "overnight"],
+      ["Put in a new battery and try it.", "batteryIn"],
+    ],
+    note: "Don’t use a hairdryer, radiator or microwave to dry it. If it still doesn’t work, ask audiology to look at it.",
+    contact: "repair",
+    sources: ["lincolnshire", "berkshire"],
+  },
+  sleeping: {
+    text: "Take your hearing aids out when you go to bed. Open the battery drawer and leave them somewhere dry. This lets them air and saves the battery.",
+    note: "Without them you may not hear a smoke alarm. Your local fire service can tell you about alarms for people with hearing loss.",
+    ask: [["How to clean them at night", "cleaning"]],
+    sources: ["trust", "berkshire"],
+  },
+  glasses: {
+    text: "You can wear hearing aids with both.",
+    steps: [
+      "Glasses: put your hearing aids in first. Then slide your glasses on, with the arms closest to your head.",
+      "If it feels crowded behind your ear, an optician can often adjust the arms.",
+      "Masks: ones that tie behind your head are best. Ear loops can pull a hearing aid off.",
+      "Take a mask off slowly, sitting or standing still. Then check your hearing aids are still in place.",
+    ],
+    sources: ["berkshire", "masks"],
+  },
+  // No published source was found for exercise, so Hannah passes this one on.
+  exercise: {
+    text: "I don’t have checked advice about exercise. Please ask audiology what is best for your hearing aids. For swimming, always take them out.",
+    ask: [["Showers, baths and swimming", "water"]],
+    contact: "general",
+    sources: ["berkshire"],
+  },
+
+  // Family and carers
+  carers: {
+    text: "It’s kind of you to help. What do they need?",
+    ask: [
+      ["Help putting them in", "fit"],
+      ["They don’t want to wear them", "carerWear"],
+      ["How to talk so they can hear", "talk"],
+      ["Changing the battery", "battery"],
+      ["Cleaning them", "cleaning"],
+    ],
+  },
+  carerWear: {
+    text: "Many people find the first weeks hard, and you can help.",
+    steps: [
+      "Ask what bothers them most. Is it loud sounds, their own voice, or feeling tired?",
+      "Start at home, somewhere quiet, and build up together.",
+      "Check the hearing aids are clean and the batteries work.",
+      "Write down what is hard, to show the audiologist.",
+    ],
+    note: "Someone with dementia may need more encouragement, and help to put them in and take them out.",
+    contact: "followup",
+    ask: [["See the build-up plan", "plan"]],
+    escalate: "escalateFollowup",
+    sources: ["audiologist", "dementia"],
+  },
+  talk: {
+    text: "Small changes make it much easier for someone with hearing loss to follow you.",
+    steps: [
+      "Get their attention before you speak.",
+      "Face them, in good light, away from noise.",
+      "Speak clearly, but not too slowly. Don’t shout.",
+      "If they miss something, say it in a different way.",
+    ],
+    note: "Hearing aids help, but they don’t make every word clear. Ask if they need to see your lips.",
+    escalate: "escalateFollowup",
+    sources: ["trust"],
+  },
+
   sound: {
     text: "Let’s check the simple things first.",
     steps: [
@@ -173,7 +285,20 @@ const ANSWERS = {
       ["Close the drawer. If it won’t close, turn the battery over.", "drawerClosed"],
     ],
     note: SERVICE.dropIn + " Keep batteries away from children and pets.",
+    ask: [["My battery runs out quickly", "drain"]],
     sources: ["trust", "leicester"],
+  },
+  drain: {
+    text: "NHS leaflets say a battery can last from about 5 days to 2 weeks. It depends on your hearing aid and how long you wear it each day.",
+    steps: [
+      ["Open the battery drawer every time you take the aid out. This switches it off.", "drawerOpen"],
+      ["Leave the drawer open all night.", "overnight"],
+      ["Try a battery from a different pack.", "batteryIn"],
+    ],
+    note: "If new batteries still run out within a few days, ask audiology to check your hearing aid.",
+    contact: "repair",
+    ask: [["Show me how to change a battery", "battery"]],
+    sources: ["trust", "imperial", "royalfree"],
   },
   charging: {
     text: "Most NHS hearing aids use small batteries that you replace, not a charger. If yours came with a charger, please ask audiology for help with it.",
@@ -231,11 +356,11 @@ const ANSWERS = {
     sources: ["wearer"],
   },
   fit: {
-    text: "Which type of hearing aid do you have?",
+    text: "Which type of hearing aid is it?",
     ask: [
-      ["A solid mould in my ear", "fitMould"],
+      ["A solid mould", "fitMould"],
       ["A thin tube with a soft tip", "fitOpen"],
-      ["It makes my ear sore", "checkPain"],
+      ["It makes the ear sore", "checkPain"],
     ],
   },
   fitMould: {
@@ -380,18 +505,33 @@ function redFlag(q) {
   return null;
 }
 
+// Someone asking for another person, such as "my mum" with "her" or "help".
+const FAMILY = "\\b(mums?|mam|mom|mother|dad|father|parents?|husband|wife|partner|nan|nana|gran|granny|grandma|grandad|grandpa|grandmother|grandfather|aunt|uncle|friend|neighbour|sister|brother|relative|resident)s?\\b";
+const forFamily = (words) => new RegExp("^(?=.*" + FAMILY + ")(?=.*(" + words + "))");
+
 // The first match wins, so the order matters.
 const RULES = [
+  ["carerWear", forFamily("\\b(won't|refus|hates?|(doesn't|don't|not|never|stopped|stop) (want to |like to |like )?(wear|use|using)|gave up|given up|giving up)")],
+  ["talk", forFamily("\\b(talk|speak|communicat)\\w* (to|with) (my|a|an|the|him|her|them)\\b")],
+  ["talk", /\b(communicat\w*|(talk|speak)(ing)? (to|with) (someone|people|a person) (with|who))\b/],
+  ["carers", forFamily("\\b(put|putting|insert|inserting|get|getting)\\b(?!.*batter).*\\bin\\b")],
+  ["wet", /\b(got|gets|getting|is|are|was) (all |very |really |soaking )?wet\b|\bsoaked\b|washing machine|\b(in|into) the (toilet|sink)\b/],
+  ["water", /\bshower|\bbath|\bswim|\bpool\b|\brain(s|ed|ing)?\b|waterproof|hairspray|\bwash(ing)? (my )?hair\b/],
+  ["sleeping", /\bsleep|\b(in|to) bed\b|\bout at night\b/],
+  ["glasses", /\bglasses\b|spectacles|\bmasks?\b/],
+  ["exercise", /\bexercis|\bgym\b|\bsports?\b|\bjogging\b|\bsweat/],
+  ["daily", /\bdaily life\b/],
+  ["drain", /batter.*\b(runs|running|run) (out|down|flat)\b.*\b(fast|quick|quickly|soon|early|always)\b|batter.*\b(runs out|running out|drain\w*|dies|dying|goes flat|going flat|(doesn't|don't|not|won't) last(ing)?)\b|\bhow long\b.*batter|\b(keep|keeps|always) (changing|running out|needing)\b.*batter|batter.*\bkeeps? (going|running)\b/],
   ["dome", /\b(domes?|soft tip)\b.*\b(off|lost|missing|gone|fell|broke|broken)\b|\b(lost|missing|broke|broken)\b.*\b(domes?|soft tip)\b/],
   ["spares", /\bspares?\b|wax guards?/],
   ["lost", /\b(lost|misplaced|mislaid|missing|stolen|can't find|cannot find)\b/],
-  ["broken", /\b(broken?|cracked|snapped|smashed|damaged|chewed|repairs?|trod|stood on|got wet|washing machine)\b/],
+  ["broken", /\b(broken?|cracked|snapped|smashed|damaged|chewed|repairs?|trod|stood on|dropped)\b/],
   // Not wearing them comes first, so "too loud and I want to give up" is not treated as a volume problem.
   [
     "giveup",
     /\b(giv(e|ing)|gave|given) (it |them )?up\b|\bstop(ped|ping)? (wearing|using)\b|\b(don't|not|never|hardly|rarely|can't) (want to |like to |like |bear to |stand )?(wear|wearing|worn|use|using)\b|\b(not|don't|doesn't|isn't|aren't|didn't) (really |actually )?help|\bno (help|point|use|better|different)\b|\bpointless\b|\bwaste of time\b|\bhate\b/,
   ],
-  ["ownvoice", /\b(my|own) (own )?voice\b|\becho|\bbarrel\b|megaphone|\bboom(y|ing)?\b/],
+  ["ownvoice", /\b(my|own|his|her) (own )?voice\b|\becho|\bbarrel\b|megaphone|\bboom(y|ing)?\b/],
   ["tired", /\btired\b|\btiring\b|exhaust|worn out/],
   ["plan", /build[\s-]?up|\bplan\b/],
   ["notes", /\bnotes?\b|\bdiary\b|\bprepar(e|ing)\b/],
@@ -402,7 +542,7 @@ const RULES = [
   ["adjust", /\bget(ting)? used\b|\badjust|\bfirst (few )?(days?|weeks?)\b|\bnew to\b/],
   [
     "speak",
-    /\b(speak|talk) (to|with) (someone|somebody|audiolog|a |an |the |staff|you\b)|\bcontact\b|\b(phone|telephone) number\b|\b(call|ring|phone|email|text) (audiolog|the |you\b|someone|somebody)|\bappointment\b|\breal person\b|\bhuman\b|\bfollow[\s-]?up\b|\bemail\b/,
+    /\b(speak|talk) (to|with) (someone|somebody|(my )?audiolog|a |an |the |staff|you\b)|\bcontact\b|\b(phone|telephone) number\b|\b(call|ring|phone|email|text) (audiolog|the |you\b|someone|somebody)|\bappointment\b|\breal person\b|\bhuman\b|\bfollow[\s-]?up\b|\bemail\b/,
   ],
   ["bluetooth", /bluetooth|\bpair(ing)?\b(?! of)|\bconnect|\bstream|\bapp\b/],
   ["whistling", /whistl|squeal|feedback|screech|squeak/],
@@ -413,8 +553,10 @@ const RULES = [
   ["sore", /\bsore\b|\bitch|\brub(s|bing)?\b/],
   ["fit", /\bfit(s|ting)?\b|comfort|\bloose\b|(fall|falls|fell|falling|slips?|slipping|comes|coming) out|\b(put|putting|get|insert)\b.*\bin\b/],
   ["phonetv", /\bphones?\b|telephone|\bmobile\b|\btv\b|telly|television|\bradio\b|\bloop\b|telecoil/],
+  ["carers", /\bcarers?\b|\bcare home\b|\bcaring for\b|\bsomeone else\b/],
   ["sound", /\bsounds?\b|volume|\bloud|\bquiet|\blow\b|not work|stopped|(isn't|doesn't|won't|aren't) (work|turn|switch)|\bdead\b|(can't|cannot|hard to) hear|turn (it |them )?(up|down)|\bmuffled\b/],
   ["hello", /^(hi|hello|hey|good (morning|afternoon|evening))\b/],
+  ["carers", forFamily("\\b(help|his|hers?|him|their|theirs)\\b")],
   ["thanks", /\bthank(s| you)\b/],
 ];
 

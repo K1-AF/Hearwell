@@ -1,8 +1,8 @@
 // Checks that questions reach the right answer. Run with: node tests/matching.js
 const fs = require("fs");
 const path = require("path");
-const source = fs.readFileSync(path.join(__dirname, "../answers.js"), "utf8");
-const { findAnswer, ANSWERS, SOURCES, RULES } = new Function(source + "; return { findAnswer, ANSWERS, SOURCES, RULES };")();
+const source = ["answers.js", "spelling.js"].map((file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8")).join("\n");
+const { understand, ANSWERS, SOURCES, RULES } = new Function(source + "; return { understand, ANSWERS, SOURCES, RULES };")();
 
 const CASES = [
   // Red flags that must fire
@@ -74,11 +74,70 @@ const CASES = [
   ["I need an appointment", "speak"],
   ["hello", "hello"],
   ["a pair of socks", "unknown"],
+  // Found by user testing
+  ["it keeps squeeling", "whistling"],
+  ["can i wear them in the shower", "water"],
+  ["battery runs out really fast", "drain"],
+  ["how do i help my mum put hers in", "carers"],
+  ["im so tired wearing them", "tired"],
+  // Spelling
+  ["wisling", "whistling"],
+  ["my batery is flat", "battery"],
+  ["how do I conect it to blutooth", "bluetooth"],
+  ["I need an apointment", "speak"],
+  ["its too noisey", "sharp"],
+  ["it wont turn on", "sound"],
+  ["I cant hear the telly", "phonetv"],
+  ["I dont wear them", "giveup"],
+  // Misspelt symptoms are checked first
+  ["my ear is bleding", "did you mean bleeding"],
+  ["diziness", "did you mean dizziness"],
+  ["suden hearing loss", "did you mean sudden"],
+  ["he swalowed a battery", "did you mean swallowed"],
+  ["there is no bleding but it is wisling", "whistling"],
+  // Real words that look like symptoms or topics must not be changed
+  ["I like reading in the evening", "unknown"],
+  ["what is the plan again", "plan"],
+  ["where can I put my hat", "unknown"],
+  ["there is a cloud in the sky", "unknown"],
+  ["feeding the cat", "unknown"],
+  // Batteries
+  ["how long should a battery last", "drain"],
+  ["I keep changing the battery", "drain"],
+  ["I have run out of batteries", "battery"],
+  // Daily life
+  ["can I sleep in them", "sleeping"],
+  ["do they work with glasses", "glasses"],
+  ["can I swim with them", "water"],
+  ["can I wear a mask", "glasses"],
+  ["can I wear them at the gym", "exercise"],
+  ["my hearing aid got wet in the shower", "wet"],
+  ["it went through the washing machine", "wet"],
+  ["is there water in the tube", "cleaning"],
+  // Family and carers
+  ["my husband won't wear his", "carerWear"],
+  ["my mum hates her hearing aids", "carerWear"],
+  ["how do I talk to my dad so he can hear", "talk"],
+  ["I am a carer", "carers"],
+  ["how do i put my dads hearing aid in", "carers"],
+  ["my partner put a battery in and it whistles", "whistling"],
+  ["my husband says his voice sounds odd", "ownvoice"],
+  ["how do I speak to my audiologist", "speak"],
+  ["do I take them out at night", "sleeping"],
+  ["can they get rained on", "water"],
+  ["my ear hurst", "did you mean hurts"],
+  ["my mum swallowed a battery", "swallowed"],
+  ["how can I help my wife", "carers"],
+  ["my mum's hearing aid is whistling", "whistling"],
+  ["my dad lost his hearing aid", "lost"],
+  ["my mum has ear pain", "urgent"],
+  ["my wife says the TV is too loud", "sharp"],
 ];
 
 let failed = 0;
 for (const [question, expected] of CASES) {
-  const got = findAnswer(question);
+  const { id, meant } = understand(question);
+  const got = meant ? "did you mean " + meant : id;
   if (got !== expected) {
     failed++;
     console.log(`FAIL  "${question}" gave ${got}, expected ${expected}`);

@@ -70,6 +70,20 @@ header {
   border-radius: 1.5rem;
 }
 .greeting p { margin-top: 0.75rem; }
+.helping {
+  min-height: 2.75rem;
+  margin-top: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--teal);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-align: left;
+  cursor: pointer;
+}
 
 h1 {
   font-size: clamp(1.875rem, 1.5rem + 1.5vw, 2.5rem);
@@ -305,6 +319,8 @@ input:focus-visible, button:focus-visible, textarea:focus-visible, a:focus-visib
     border-width: 0 1.5rem 1.5rem 0;
     border-right-color: var(--paper);
   }
+  /* Beside the short last line, so the topics stay in view. */
+  .helping { position: absolute; right: 1.75rem; bottom: 0.75rem; }
   form { position: sticky; bottom: 0; }
   .bar { flex-wrap: nowrap; }
   /* Slightly shorter, so every topic shows above the question bar. */

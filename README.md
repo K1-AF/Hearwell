@@ -6,6 +6,7 @@ Hearty Hannah is a web chatbot for older adults in their first weeks with new NH
 
 - Hannah uses keyword matching and short decision trees to choose from fixed, prewritten answers. She does not use an AI model or LLM, and typed questions never leave the browser.
 - A safety check runs before anything else. It looks for sudden hearing loss, pain, bleeding, discharge, dizziness and swallowed batteries. If the words are unclear, she asks a question before suggesting NHS 111.
+- Exact words are tried first. If nothing matches, she allows 1 wrong letter in words of 5 to 7 letters and 2 in longer words, and never "corrects" a real word. If a misspelt word may be an urgent symptom, she asks "Did you mean…?" first.
 - Every advice answer shows its sources.
 - The optional Speak button uses the browser's own speech recognition. Some browsers, including Chrome, may send the recording to their maker's servers to turn it into text.
 
@@ -14,6 +15,7 @@ Hearty Hannah is a web chatbot for older adults in their first weeks with new NH
 | File | What it holds |
 |---|---|
 | `answers.js` | Audiology contact details, sources, answers and matching rules |
+| `spelling.js` | Spelling help for typed questions |
 | `pictures.js` | Drawings used in the steps |
 | `chat.js` | The conversation and feedback questions |
 | `results.js` | Feedback notes kept in this browser |

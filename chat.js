@@ -107,6 +107,18 @@ function addSources(reply, keys) {
   });
 }
 
+// A misspelt word may be an urgent symptom, so check before mentioning 999 or 111.
+function checkSpelling(question, meant, id, otherwise) {
+  const mine = you(question);
+  hannah(`I want to be sure I understand. Did you mean “${meant}”?`);
+  addChoices("", [
+    ["Yes", () => showAnswer("Yes", id)],
+    ["No", () => showAnswer("No", otherwise)],
+    ["I’m not sure", () => showAnswer("I’m not sure", id)],
+  ]);
+  mine.scrollIntoView({ block: "start" });
+}
+
 function showAnswer(question, id) {
   const answer = ANSWERS[id];
   const mine = you(question);
@@ -198,7 +210,7 @@ function askComment(rating) {
 }
 
 // ---------- Asking ----------
-document.querySelectorAll(".topic").forEach((button) => {
+document.querySelectorAll("[data-topic]").forEach((button) => {
   button.addEventListener("click", () => showAnswer(button.textContent.trim(), button.dataset.topic));
 });
 
@@ -213,5 +225,7 @@ form.addEventListener("submit", (event) => {
   // On touch screens, close the keyboard so it doesn't cover the answer.
   if (matchMedia("(pointer: coarse)").matches) input.blur();
   else input.focus();
-  showAnswer(question, findAnswer(question));
+  const { id, meant, otherwise } = understand(question);
+  if (meant) checkSpelling(question, meant, id, otherwise);
+  else showAnswer(question, id);
 });
