@@ -13,6 +13,7 @@ Hearty Hannah is a web chatbot for older adults in their first weeks with new NH
 - If a question has two problems, she answers the first and offers a button for the second: "You also mentioned the battery."
 - "Help", "menu" and "start" show the topics.
 - There are two views: the main menu and the chat. The Main menu button is always at the top of the chat, and the browser's Back button goes to the main menu too.
+- Clear chat, also at the top of the chat, asks first, then removes the messages and goes to the main menu. Feedback notes are kept.
 - On a laptop, desktop or tablet, the whole main menu fits in the window without scrolling. Its sizes follow the height of the window.
 - Replies are short: one block of advice, then buttons. Contact details are behind "Need a person?" and clinic times are behind "Drop-in times".
 - Every advice answer shows its sources.

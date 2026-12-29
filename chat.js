@@ -23,6 +23,7 @@ function mainMenu() {
 }
 
 addEventListener("popstate", () => {
+  if (!log.lastElementChild) history.replaceState(null, ""); // the chat was cleared, so there is nothing to show
   page.toggle("chatting", Boolean(history.state));
   if (history.state) return log.lastElementChild.scrollIntoView();
   scrollTo(0, 0);
@@ -30,6 +31,20 @@ addEventListener("popstate", () => {
 });
 
 document.getElementById("main-menu").addEventListener("click", mainMenu);
+
+// Asks first, so that pressing the button by accident doesn't lose any advice.
+function askClear() {
+  document.getElementById("clear").showModal();
+}
+
+document.getElementById("clear-open").addEventListener("click", askClear);
+document.getElementById("clear-yes").addEventListener("click", () => {
+  log.replaceChildren();
+  choices = null;
+  input.value = "";
+  mainMenu();
+});
+
 document.getElementById("about-open").addEventListener("click", () => document.getElementById("about").showModal());
 
 // textContent is used for all words, so typed text is never treated as HTML.
@@ -147,6 +162,7 @@ function checkSpelling(question, meant, id, otherwise) {
 // also: a second problem in the question. near: the closest topics, if Hannah is not sure.
 function showAnswer(question, id, { also, near = [] } = {}) {
   if (id === "rate") return askFeedback(question);
+  if (id === "clear") return askClear();
   const answer = ANSWERS[id];
   const mine = you(question);
   const reply = hannah(near.length ? "I’m sorry, I’m not sure what you need. Did you mean one of these?" : answer.text);

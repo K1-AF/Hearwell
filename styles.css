@@ -69,7 +69,7 @@ header button {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-#main-menu {
+#main-menu, #clear-open {
   display: none;
   align-items: center;
   gap: 0.625rem;
@@ -83,11 +83,13 @@ header button {
   white-space: nowrap;
 }
 #main-menu:hover { background: #0f4844; }
-#main-menu svg { width: 1.75rem; height: 1.75rem; }
+#clear-open { border: 2px solid var(--teal); background: var(--paper); color: #0f4844; }
+#clear-open:hover { background: var(--card-hover); }
+#main-menu svg, #clear-open svg { width: 1.75rem; height: 1.75rem; }
 
 /* The main menu and the chat are never shown together. */
 .chatting .welcome, .chatting .topics, .chatting .tip, .chatting #about-open { display: none; }
-.chatting #main-menu { display: flex; }
+.chatting #main-menu, .chatting #clear-open { display: flex; }
 body:not(.chatting) .log > * { display: none; }
 
 .welcome { padding: 0 1.5rem 1.5rem; }
@@ -302,6 +304,9 @@ dialog button {
   color: var(--paper);
 }
 
+dialog .keep { border: 2px solid var(--line); background: var(--card); color: var(--ink); }
+#clear form { display: flex; flex-wrap: wrap; gap: 0.875rem; }
+
 .results > * + * { margin-top: 1rem; }
 
 /* Question bar */
@@ -436,17 +441,29 @@ input:focus-visible, button:focus-visible, textarea:focus-visible, a:focus-visib
   .icon { width: 2rem; height: 2rem; padding: 0.25rem; border-radius: 0.625rem; }
 }
 
+/* In the chat, keep both buttons on one row. On phones they take the place of the name. */
+@media (max-width: 63.9375rem) {
+  .chatting .official { display: none; }
+}
+@media (max-width: 36rem) {
+  .chatting header { justify-content: space-between; }
+  .chatting h1 { position: absolute; clip-path: inset(50%); }
+}
+
 /* Narrow phones: give the question box the full width. */
 @media (max-width: 30rem) {
   .welcome, main > .content, #form { padding-inline: 1rem; }
   header { padding-inline: 1.25rem; }
-  .chatting .official { display: none; }
   .bar .chat-icon { display: none; }
   input { flex-basis: 100%; }
 }
 
-/* Very narrow phones: keep the Main menu button beside the name. */
-@media (max-width: 23rem) {
+/* Phones: keep the two buttons side by side. */
+@media (max-width: 27rem) {
   header { column-gap: 0.5rem; padding-inline: 1rem; }
-  #main-menu { padding-inline: 0.75rem; font-size: 1.25rem; }
+  #main-menu, #clear-open { gap: 0.375rem; padding-inline: 0.625rem; font-size: 1.25rem; }
+}
+@media (max-width: 21.5rem) {
+  #main-menu, #clear-open { padding-inline: 0.5rem; }
+  #clear-open svg { display: none; }
 }

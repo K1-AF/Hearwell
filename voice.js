@@ -68,14 +68,14 @@
     else start();
   });
 
-  // Asking a question, by Send or a topic button, ends any recording.
+  // Asking a question, by Send or a topic button, ends any recording. So does clearing the chat.
   function cancel() {
     const recognition = current;
     finish("");
     if (recognition) recognition.abort();
   }
   form.addEventListener("submit", cancel);
-  document.querySelectorAll("[data-topic]").forEach((topic) => topic.addEventListener("click", cancel));
+  document.querySelectorAll("[data-topic], #clear-yes").forEach((button) => button.addEventListener("click", cancel));
 
   button.hidden = false;
 })();
