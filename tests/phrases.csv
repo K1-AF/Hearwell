@@ -125,10 +125,10 @@ how do i get it fixed,broken
 can i post it,broken
 book a repair,broken
 it needs mending,broken
-where is my nearest drop in BN3 4AA,dropin
+where is my nearest drop in BN3 4AA,areaBrighton
 drop in near me,dropin
-where can i go in brighton,dropin
-BN1 1AA,dropin
+where can i go in brighton,areaBrighton
+BN1 1AA,areaBrighton
 how do i help my mum put hers in,carers
 my dad wont wear them,carerWear
 how to talk to someone with hearing aids,talk
@@ -186,7 +186,7 @@ there is wax in the tube,cleaning
 I live in Leeds,outArea
 "I'm in London, where do I go",outArea
 my postcode is LS1 4AP,outArea
-where can I get batteries in Hove,dropin
+where can I get batteries in Hove,areaBrighton
 my knee hurts,outMedical
 I have a headache,outMedical
 my back is aching,outMedical
@@ -287,10 +287,10 @@ my ears are blocked with wax,earwax
 should I use cotton buds,earwax
 olive oil drops for my ears,earwax
 I moved to Kent last month,outArea
-which drop-in is closest to Hove,dropin
+which drop-in is closest to Hove,areaBrighton
 is there anywhere near me for batteries,dropin
 SW1A 1AA,outArea
-bn2 1es,dropin
+bn2 1es,areaBrighton
 my shoulder is really sore,outMedical
 I've got a cough and a cold,outMedical
 should I see a doctor about my eyes,outMedical
@@ -394,7 +394,7 @@ the drop in was closed,dropin
 the battery dropped in the sink,wet
 I live alone and can't put them in,fit
 I live in a noisy house,noisy
-my hearing aid went dead in London,outArea
+my hearing aid went dead in London,sound
 music sounds awful,sharp
 I hear an echo in my ears,ownvoice
 there is a noise in my hearing aid,noise
@@ -892,3 +892,33 @@ how do I clear wax from the tube,cleaning
 clear,clear
 delete my data,privacy
 remove my comment,privacy
+I live in Worthing,areaWest
+eastbourne,areaEast
+"Eastbourne, East Sussex",areaEast
+bn11aa,areaBrighton
+bn11 1aa,areaWest
+BN111AA,areaWest
+bn21 1bf,areaEast
+RH16,areaMid
+Haywards Heath West Sussex,areaMid
+TN31 7UD,areaEast
+PO19 1RQ,areaWest
+PO1 2AB,outArea
+GU1 1AA,outArea
+TN1 1AA,outArea
+"Lewes, East Sussex",areaLewes
+nearest place to lewes for batteries,areaLewes
+I'm in Crawley,areaWest
+I live in Rye,areaEast
+I live in Sussex,dropin
+can you use my location,dropin
+find help near me,dropin
+is there a local clinic,dropin
+I moved to Bristol,outArea
+I lost my hearing aid in Brighton,lost
+my hearing aid broke in Hove,broken
+my hearing aid whistles in Worthing library,whistling
+it's a battle to put them in,fit
+I live in Brigton,areaBrighton
+Eastborne,areaEast
+where do I go in Worthin,areaWest

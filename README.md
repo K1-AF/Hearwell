@@ -14,8 +14,10 @@ Hearty Hannah is a web chatbot for older adults in their first weeks with new NH
 - "Help", "menu" and "start" show the topics.
 - There are two views: the main menu and the chat. The Main menu button is always at the top of the chat, and the browser's Back button goes to the main menu too.
 - Clear chat, also at the top of the chat, asks first, then removes the messages and goes to the main menu. Feedback notes are kept.
+- "Drop-ins near me" asks where the person lives. They can press an area, or type a town or postcode. Hannah remembers it until the chat is cleared or the page is closed. It is not saved, and she does not use the device's location.
+- Exact times are given only for Brighton, Hove, Lewes and Peacehaven. Published lists disagree about other parts of Sussex, so there she names the towns and says to call first. Check `AREAS` and the `area` answers in `answers.js` when the hospital's booklet changes.
 - On a laptop, desktop or tablet, the whole main menu fits in the window without scrolling. Its sizes follow the height of the window.
-- Replies are short: one block of advice, then buttons. Contact details are behind "Need a person?" and clinic times are behind "Drop-in times".
+- Replies are short: one block of advice, then buttons. Contact details are behind "Need a person?" and local places are behind "Drop-ins near me".
 - Every advice answer shows its sources.
 - The optional Speak button uses the browser's own speech recognition. Some browsers, including Chrome, may send the recording to their maker's servers to turn it into text.
 
@@ -31,7 +33,7 @@ Hearty Hannah is a web chatbot for older adults in their first weeks with new NH
 | Private hearing aids and prices | The company that supplied them, or how to get NHS aids |
 | Hearing tests | Audiology or a GP |
 | Waiting times and choosing a hospital | Their GP surgery or audiology |
-| Another part of the UK | Their own audiology service and RNID |
+| Anywhere outside Sussex | Their own audiology service and RNID |
 | Feeling low or lonely | Someone they trust, a GP, local groups and RNID. Samaritans if they are struggling to cope |
 | Other health problems | Pharmacist, GP or NHS 111 |
 | Everyday chat, such as jokes or weather | Back to hearing aid topics |

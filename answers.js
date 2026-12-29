@@ -151,11 +151,22 @@ const SOURCES = {
 // list: the same, for places or options that are not in order
 // ask: buttons that lead to another answer (a decision tree)
 // person: where "Need a person?" leads, if not to "speak"
-// dropin: adds a "Drop-in times" button
+// dropin: adds a "Drop-ins near me" button, which asks where the person lives
 // contact: shows the contact card. Only answers about reaching a person have one.
 // escalate: where "That didn't help" leads, if not to a repair
 // links: extra buttons, such as a helpline
 // Ids that start with "out" are out of scope: Hannah says so and points to who can help.
+// Where people live: the answer, its button, its towns, and the first half of its postcodes.
+// The first match wins, so "Lewes, East Sussex" is Lewes.
+const AREAS = [
+  ["areaBrighton", "Brighton, Hove or Portslade", "brighton|hove|portslade|rottingdean|saltdean|ovingdean|woodingdean|patcham|moulsecoomb|hangleton|kemp ?town|whitehawk", "bn(1|2|3|41)"],
+  ["areaLewes", "Lewes, Newhaven or Peacehaven", "lewes|newhaven|peacehaven|telscombe|ringmer|kingston near lewes", "bn(7|8|9|10)"],
+  ["areaMid", "Haywards Heath or Burgess Hill", "haywards? heath|burgess hill|hassocks|cuckfield|lindfield|hurstpierpoint|ditchling|mid[ -]sussex", "bn(6|45)|rh(15|16|17)"],
+  ["areaWest", "Worthing or the rest of West Sussex", "west sussex|worthing|shoreham|lancing|rustington|ferring|goring|littlehampton|angmering|arundel|steyning|henfield|southwick|storrington|pulborough|midhurst|petworth|chichester|bognor|selsey|crawley|horsham|east grinstead", "bn(5|1[1-8]|4[234])|rh(1[0-4]|19|20)|po(18|19|20|21|22)|gu(28|29)"],
+  ["areaEast", "Eastbourne or the rest of East Sussex", "east sussex|eastbourne|hailsham|seaford|polegate|pevensey|langney|stone cross|herstmonceux|golden cross|hastings|(st\\.?|saint) leonards|bexhill|winchelsea|robertsbridge|uckfield|crowborough|heathfield|mayfield|wadhurst|forest row|^rye|(in|near|from) (rye|battle)", "bn2[0-7]|rh18|tn(5|6|7|19|20|21|22|3[1-9]|40)"],
+];
+const AREA_BUTTONS = [...AREAS.map(([id, label]) => [label, id]), ["Somewhere else", "outArea"]];
+
 const TOPICS = [
   ["Getting used to them", "adjust"],
   ["Whistling or feedback", "whistling"],
@@ -997,16 +1008,82 @@ const ANSWERS = {
     ask: [["Notes for your audiologist", "notes"]],
     sources: ["trust", "nhsAids"],
   },
+  // Asks where the person lives. See area in chat.js.
   dropin: {
-    text: "Drop-ins change tubing and give free batteries. No appointment needed.",
+    text: "Where do you live? I’ll show places near you for free batteries and new tubes.",
+    note: "Choose one, or type your town or postcode. I don’t save it.",
+    ask: AREA_BUTTONS,
+  },
+  whereAgain: {
+    text: "I’m sorry, I don’t know that place. Which of these is closest to you? You can also type your postcode.",
+    ask: AREA_BUTTONS,
+  },
+  areaBrighton: {
+    text: "These drop-ins change tubing and give free batteries. No appointment needed.",
     list: [
-      "Brighton: every Tuesday, 10am to 12pm. Sussex House, Abbey Road, BN2 1ES.",
-      "Brighton: 1st Monday each month, 2pm to 4pm. Friends Meeting House, Ship Street, BN1 1AF.",
-      "Hove: 1st Friday each month, 1pm to 3pm. Hove Polyclinic, Nevill Avenue, BN3 7HY.",
-      "Lewes: 3rd Wednesday each month, 10.30am to 12pm. House of Friendship, 208 High Street, BN7 2NS.",
-      "Peacehaven: 1st Friday each month, 10am to 11am. Community House, Meridian Way, BN10 8BB.",
+      "Brighton: every Tuesday, 10am to 12pm. Sussex House, Abbey Road, BN2 1ES.",
+      "Brighton: 1st Monday each month, 2pm to 4pm. Friends Meeting House, Ship Street, BN1 1AF.",
+      "Hove: 1st Friday each month, 1pm to 3pm. Hove Polyclinic, Nevill Avenue, BN3 7HY.",
     ],
-    note: "Check before you travel. For West Sussex, call RNID on 0808 808 0123.",
+    note: "Times can change, so call audiology on 0300 303 9640 before you travel.",
+    ask: [["Places for batteries only", "batteriesBrighton"]],
+    sources: ["trust"],
+  },
+  areaLewes: {
+    text: "These drop-ins change tubing and give free batteries. No appointment needed.",
+    list: [
+      "Lewes: 3rd Wednesday each month, 10.30am to 12pm. House of Friendship, 208 High Street, BN7 2NS.",
+      "Peacehaven: 1st Friday each month, 10am to 11am. Community House, Meridian Way, BN10 8BB.",
+    ],
+    note: "East Sussex Hearing runs these. Times can change, so call before you travel.",
+    links: [["Call East Sussex Hearing 01323 722505", "tel:01323722505"]],
+    ask: [["Places for batteries only", "batteriesLewes"]],
+    sources: ["trust"],
+  },
+  areaMid: {
+    text: "I don’t know of a drop-in near you. These places give free batteries, but they can’t change tubes. Call before you travel.",
+    list: [
+      "Haywards Heath: Outpatients, Princess Royal Hospital, Lewes Road, RH16 4EX.",
+      "Haywards Heath Health Centre, Heath Road, RH16 3BB. Call 01444 414100.",
+      "Burgess Hill Clinic, The Brow, RH15 9BS. Call 01444 248901.",
+      "Hassocks Health Centre, Windmill Avenue, BN6 8LY. Call 01273 845771.",
+    ],
+    note: "For repairs, ask audiology for an appointment at Princess Royal Hospital.",
+    ask: [["Book a repair", "repair"]],
+    sources: ["trust"],
+  },
+  // Days and places outside Brighton change often, and lists disagree, so these say to call first.
+  areaWest: {
+    text: "RNID runs free drop-ins in Shoreham, Lancing, Ferring and Rustington. They can change tubes and give you batteries.",
+    note: "Days and times change, so call RNID to find the next one near you. If another hospital gave you your hearing aids, contact them for repairs.",
+    links: [["Call RNID 0808 808 0123", "tel:08088080123"]],
+    sources: ["trust"],
+  },
+  areaEast: {
+    text: "East Sussex Hearing runs drop-ins in many towns, including Eastbourne, Hailsham, Hastings, Bexhill, Seaford and Uckfield. They can change tubes and give you batteries.",
+    note: "Days and places change, so call to find the next one near you. If another hospital gave you your hearing aids, contact them for repairs.",
+    links: [["Call East Sussex Hearing 01323 722505", "tel:01323722505"]],
+    sources: ["trust"],
+  },
+  batteriesBrighton: {
+    text: "These places give free batteries, but they can’t change tubes or do repairs. Call before you travel.",
+    list: [
+      "Age Concern, 29-31 Prestonville Road, BN1 3TJ. Call 01273 720603.",
+      "County Oak Medical Centre, Carden Hill, BN1 8DD. Call 01273 545922.",
+      "Moulsecoomb Clinic, Hodshrove Lane, BN2 4SE. Call 01273 260010.",
+      "Hove: Charter Medical Centre, 88 Davigdor Road, BN3 1RF. Call 01273 738070.",
+      "Portslade: Mile Oak Medical Centre, Chalky Road, BN41 2WF. Call 01273 426200.",
+    ],
+    sources: ["trust"],
+  },
+  batteriesLewes: {
+    text: "These places give free batteries, but they can’t change tubes or do repairs. Call before you travel.",
+    list: [
+      "Lewes: Outpatients, Lewes Victoria Hospital, Nevill Road, BN7 1PE. Call 01273 402508.",
+      "Newhaven: Quayside Medical Practice, Chapel Street, BN9 9PW. Call 01273 615000.",
+      "Newhaven Polyclinic, Church Hill, BN9 9HH. Call 01273 511800.",
+      "Peacehaven: Children & Family Centre, Meridian Way, BN10 8BN. Call 01273 612417.",
+    ],
     sources: ["trust"],
   },
   appointment: {
@@ -1022,8 +1099,9 @@ const ANSWERS = {
     text: "Your typed questions stay in this browser. They are not saved or sent to anyone.",
     list: [
       "Speak button: your browser may send your voice to its maker, to turn it into text.",
-      "Clear chat: this removes all the messages on the page.",
-      "Feedback: your ratings, comments and the topics you open are kept only on this device, even if you clear the chat.",
+      "Where you live: only used to choose what to show.",
+      "Clear chat: this removes all the messages.",
+      "Feedback: ratings, comments and topics opened stay on this device, even if you clear the chat.",
     ],
     note: "Please don’t type names or private details. I don’t need them.",
     ask: [["See what I can help with", "menu"]],
@@ -1103,9 +1181,8 @@ const ANSWERS = {
     sources: ["nhsChoice", "adultHearing"],
   },
   outArea: {
-    text: "The contacts and drop-ins I know are for Brighton, Hove and Haywards Heath. If you live somewhere else, please contact the audiology service that gave you your hearing aids.",
+    text: "I only know drop-ins and contacts in Sussex. Please contact the audiology service that gave you your hearing aids.",
     links: [["Find local support from RNID", "https://rnid.org.uk/information-and-support/local-support-services/"]],
-    ask: [["Show the Brighton drop-ins", "dropin"]],
     sources: ["trust", "nhsAids"],
   },
   outMood: {
@@ -1217,6 +1294,11 @@ const forFamily = (words) => new RegExp("^(?=.*" + FAMILY + ")(?=.*(" + words + 
 const POSTCODE = "\\b[a-z]{1,2}\\d[a-z\\d]? ?\\d[a-z]{2}\\b";
 const CHILD = "\\b(child|children|toddler|baby|newborn|kids?|son|daughter|grandson|granddaughter|grandchild)\\b";
 
+const ELSEWHERE = "london|leeds|manchester|birmingham|liverpool|sheffield|bristol|newcastle|nottingham|leicester|southampton|portsmouth|norwich|glasgow|edinburgh|cardiff|belfast|scotland|wales|northern ireland|kent|surrey|essex";
+// A question about where to go or where they live, or just the name of the place
+const aboutPlace = (towns) => `^(?=.*\\b(${towns})\\b).*\\b(where|nearest|closest|near|live|lives|living|moved|postcode|drop[\\s-]?ins?|walk[\\s-]?in|(can|could|do) (i|we) (get|collect)|collect|pick up)\\b` +
+  `|^\\W*(i'm |i am |we're |in |near |from |at |around |the )*(${towns})( please)?\\W*(in )?((east |west )?sussex|uk|england)?\\W*$`;
+
 const PLACES = /\b(restaurants?|pubs?|caf[eé]s?|bars?|canteen|bingo|part(y|ies)|weddings?|crowds?|crowded|groups?|supermarkets?|gatherings?|meetings?|social club)\b|\b(family|big|christmas|sunday) (meals?|dinners?|lunch(es)?)\b|\b(dinner|lunch) table\b|\b(noisy|loud|busy|crowded) (places?|areas?|rooms?|environments?|surroundings|situations?|shops?|streets?|house|home|office|kitchen)\b|\bsocial (situations?|events?|occasions?)\b|\b(lots of|several|many|more than one|two) people\b|\beveryone('s| is)? (talks|talking|speaks|speaking)\b|\b(talk|talking|speak|speaking) at (once|the same time)\b|\bbackground (noise|sounds?|music|chatter)\b|\bover the noise\b/;
 const EVERYDAY = "kettle|\\btaps\\b|\\b(the|a|running|kitchen|bath) tap\\b|running water|water running|footsteps|cutlery|crockery|\\b(dishes|plates|pans|cups|spoons)\\b|\\b(news)?paper\\b|carrier bag|plastic bag|crisp packet|rustl|clatter|\\btraffic\\b|doors? (slam|bang|clos)|slamming|\\bclock\\b|ticking|\\bbirds?\\b|birdsong|\\bflush|\\bfridge\\b|hoover|vacuum|jangl|\\bkeys\\b";
 const HARSH = "horrible|horrid|awful|terrible|dreadful|nasty|unbearable|unpleasant|harsh|sharp|shrill|strange|odd|weird|funny|robot\\w*|metallic|tinny|unnatural|artificial|wrong|irritat\\w*|annoying|overpowering|deafening|loud|distorted";
@@ -1258,9 +1340,11 @@ const RULES = [
   ["appointment", /^(?!.*\brepair).*(\b(cancel|change|move|rearrange|reschedule|missed|miss|forgot|confirm)\b.*\bappointments?\b|\b(when|what time|where) is my\b.*\b(appointment|follow[\s-]?up)\b|\bmy (results|records|audiogram)\b)/],
 
   // Places. Local postcodes get the drop-ins.
-  ["dropin", /\b(bn|rh)\d{1,2}\b|\b(bn|rh|po|gu|tn)\d{1,2} ?\d[a-z]{2}\b/],
-  ["outArea", new RegExp(POSTCODE + "|\\b(live|living) (in|near) (?!(brighton|hove|haywards|lewes|sussex|west sussex|east sussex|portslade|peacehaven|newhaven|worthing|crawley|a|an|the|my|sheltered|constant)\\b)[a-z]+|\\b(london|leeds|manchester|birmingham|liverpool|sheffield|bristol|newcastle|nottingham|leicester|southampton|portsmouth|norwich|glasgow|edinburgh|cardiff|belfast|scotland|wales|northern ireland|kent|surrey|essex)\\b|\\b(different|another|other) (trust|hospital|area|county)\\b")],
-  ["dropin", /\bdrop[\s-]?ins?\b|\bwalk[\s-]?in\b|\bnearest\b|\bclosest\b|\bnear (to )?(me|here)\b|\bwhere (can|do|should) i go\b|\b(brighton|hove|haywards heath|lewes|peacehaven|portslade|newhaven|worthing|crawley)\b/],
+  // A postcode, or a town in a question about where to go or where they live. Later,
+  // a town on its own is enough, but not before a problem: "it broke in Hove" is a repair.
+  ...AREAS.map(([id, , towns, codes]) => [id, new RegExp(`\\b(${codes}) ?(\\d[a-z]{2})?\\b|` + aboutPlace(towns))]),
+  ["outArea", new RegExp(POSTCODE + "|\\b(live|living) (in|near) (?!(sussex|a|an|the|my|sheltered|constant)\\b)[a-z]+|\\b(different|another|other) (trust|hospital|area|county)\\b|" + aboutPlace(ELSEWHERE))],
+  ["dropin", /\bdrop[\s-]?ins?\b|\bwalk[\s-]?in\b|\bnearest\b|\bclosest\b|\bnear (to )?(me|here)\b|\bwhere (can|do|should) i go\b|\bsussex\b|\bmy (location|area|town|postcode)\b|\bnearby\b|\blocal (service|clinic|support|help|centre|places?)\b/],
 
   ["outMedical", /\b(cause[sd]?|prevent\w*|risk|link\w*|leads? to|get|getting|stop|delay)\b (of |to |me |with |me from )?(getting )?(dementia|alzheimer\w*)\b/],
   ["dementiaCare", /\bdementia\b|\balzheimer/],
@@ -1368,6 +1452,9 @@ const RULES = [
   ["hello", /^\W*(hi|hiya|hello|hey|good (morning|afternoon|evening))\b/],
   ["carers", forFamily("\\b(help|his|hers?|him|their|theirs|deaf|hearing|she|he)\\b")],
   ["thanks", /\bthank(s| you)\b|\bcheers\b|\b(good)?bye\b|\bthat's all\b/],
+  // Last: a town, when nothing else matched
+  ...AREAS.map(([id, , towns]) => [id, new RegExp(`\\b(${towns})\\b`)]),
+  ["outArea", new RegExp(`\\b(${ELSEWHERE})\\b`)],
 ];
 
 function findAnswer(question) {

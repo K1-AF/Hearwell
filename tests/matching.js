@@ -193,7 +193,7 @@ for (const [id, answer] of Object.entries(ANSWERS)) {
   // Short replies: one block of advice, and no more than 3 extra buttons unless it is a menu.
   const said = [answer.text, answer.note, ...[...(answer.steps || []), ...(answer.list || [])].map((s) => (Array.isArray(s) ? s[0] : s))];
   const words = said.filter(Boolean).join(" ").split(/\s+/).length;
-  if (words > (id === "dropin" ? 95 : 75)) { failed++; console.log(`FAIL  ${id} is ${words} words long`); }
+  if (words > (/^(area|batteries)/.test(id) ? 95 : 75)) { failed++; console.log(`FAIL  ${id} is ${words} words long`); }
   if (answer.sources && (answer.ask || []).length + (answer.dropin ? 1 : 0) > 3) { failed++; console.log(`FAIL  ${id} has too many buttons`); }
   for (const key of answer.sources || []) if (!SOURCES[key]) { failed++; console.log(`FAIL  ${id} cites missing ${key}`); }
 }

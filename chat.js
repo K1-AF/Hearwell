@@ -3,6 +3,8 @@ const log = document.getElementById("log");
 const form = document.getElementById("form");
 const input = document.getElementById("question");
 let choices = null; // the buttons under the newest answer
+let area = null; // where the person lives, if they have said. Never saved.
+let last = null; // the newest answer
 
 // ---------- Main menu ----------
 // There are two views: the main menu, and the chat. The browser's Back button
@@ -40,7 +42,7 @@ function askClear() {
 document.getElementById("clear-open").addEventListener("click", askClear);
 document.getElementById("clear-yes").addEventListener("click", () => {
   log.replaceChildren();
-  choices = null;
+  choices = area = last = null;
   input.value = "";
   mainMenu();
 });
@@ -163,10 +165,18 @@ function checkSpelling(question, meant, id, otherwise) {
 function showAnswer(question, id, { also, near = [] } = {}) {
   if (id === "rate") return askFeedback(question);
   if (id === "clear") return askClear();
+  // Ask where they live once, then remember it until the chat is cleared or the page is closed.
+  if (id.startsWith("area") || id === "outArea") area = id;
+  else if (area && id === "dropin") id = area;
+  else if (area === "outArea" && ANSWERS[id].contact) id = area; // the contact details are for Sussex
+  const isPlace = /^(area|batteries)/.test(id);
+  const saved = isPlace ? "dropin" : id; // so that notes on this device don't say where they live
+  last = id;
+
   const answer = ANSWERS[id];
   const mine = you(question);
   const reply = hannah(near.length ? "I’m sorry, I’m not sure what you need. Did you mean one of these?" : answer.text);
-  if (id !== "crisis") record("answer", id); // too private to keep, even on this device
+  if (id !== "crisis") record("answer", saved); // too private to keep, even on this device
 
   if (answer.urgent) {
     reply.classList.add("urgent");
@@ -187,7 +197,8 @@ function showAnswer(question, id, { also, near = [] } = {}) {
   const finish = ["Finish", () => askFeedback()];
 
   const next = [...near, ...(answer.ask || [])].map(goTo);
-  if (answer.dropin) next.push(goTo(["Drop-in times", "dropin"]));
+  if (answer.dropin) next.push(goTo(["Drop-ins near me", "dropin"]));
+  if (isPlace || id === "outArea") next.push(["Choose another area", () => { area = null; showAnswer("Choose another area", "dropin"); }]);
   if (also) next.unshift(goTo(["Help with " + also[0], also[1]]));
 
   // Advice has sources. Without them this is a question, a greeting or an emergency.
@@ -200,8 +211,8 @@ function showAnswer(question, id, { also, near = [] } = {}) {
     addChoices("", [
       ...next,
       "Did this help?",
-      ["That helped", () => { record("helped", id); helped(); }],
-      ["That didn’t help", () => { record("not helped", id); showAnswer("That didn’t help", answer.escalate || "escalate"); }],
+      ["That helped", () => { record("helped", saved); helped(); }],
+      ["That didn’t help", () => { record("not helped", saved); showAnswer("That didn’t help", answer.escalate || "escalate"); }],
       ...(hasPerson ? [] : [goTo(["Need a person?", answer.person || "speak"])]),
       menu,
     ]);
@@ -274,5 +285,6 @@ form.addEventListener("submit", (event) => {
   else input.focus();
   const { id, meant, otherwise, also, near } = understand(question);
   if (meant) checkSpelling(question, meant, id, otherwise);
+  else if (id === "unknown" && (last === "dropin" || last === "whereAgain")) showAnswer(question, "whereAgain");
   else showAnswer(question, id, { also, near });
 });
