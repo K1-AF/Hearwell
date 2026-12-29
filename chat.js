@@ -76,25 +76,13 @@ function addSteps(reply, steps, kind) {
   }
 }
 
-function addContact(reply, kind) {
-  const subject = {
-    repair: "Hearing aid repair appointment",
-    followup: "Earlier hearing aid follow-up",
-    lost: "Lost hearing aid",
-    parts: "Replacement tubes and domes",
-    general: "Hearing aid question",
-  }[kind];
+function addContact(reply, subject) {
   const box = add(reply, "div", "", "contact");
   add(box, "p", SERVICE.name, "who");
   addLink(box, "Call " + SERVICE.phone, "tel:" + SERVICE.phone.replace(/ /g, ""), "action");
   addLink(box, "Text " + SERVICE.text, "sms:" + SERVICE.text.replace(/ /g, ""), "action");
   addLink(box, "Email audiology", `mailto:${SERVICE.email}?subject=${encodeURIComponent(subject)}`, "action");
   add(box, "p", SERVICE.email, "small");
-  if (kind === "repair") add(box, "p", SERVICE.repairs);
-  if (kind === "repair" || kind === "parts") {
-    add(box, "p", SERVICE.dropIn);
-    add(box, "p", SERVICE.rnid);
-  }
 }
 
 function addSources(reply, keys) {
@@ -119,39 +107,48 @@ function checkSpelling(question, meant, id, otherwise) {
   mine.scrollIntoView({ block: "start" });
 }
 
-function showAnswer(question, id) {
+// also: a second problem in the question. near: the closest topics, if Hannah is not sure.
+function showAnswer(question, id, { also, near = [] } = {}) {
   const answer = ANSWERS[id];
   const mine = you(question);
-  const reply = hannah(answer.text);
+  const reply = hannah(near.length ? "I’m sorry, I’m not sure what you need. Did you mean one of these?" : answer.text);
+  if (id !== "crisis") record("answer", id); // too private to keep, even on this device
 
   if (answer.urgent) {
     reply.classList.add("urgent");
     addLink(reply, "Call " + answer.urgent, "tel:" + answer.urgent, "action");
     if (answer.urgent === "111") addLink(reply, "Use NHS 111 online", "https://111.nhs.uk", "action");
   }
-  for (const [label, href] of answer.links || []) addLink(reply, label, href, "action");
+  // Said early, because the button for it can be off the screen below a long answer.
+  if (also) add(reply, "p", `You also mentioned ${also[0]}. There is a button for that below.`);
   if (answer.steps) addSteps(reply, answer.steps, "ol");
   if (answer.list) addSteps(reply, answer.list, "ul");
+  for (const [label, href] of answer.links || []) addLink(reply, label, href, "action");
   if (answer.note) add(reply, "p", answer.note);
   if (answer.contact) addContact(reply, answer.contact);
   if (answer.sources) addSources(reply, answer.sources);
 
-  const another = ["Choose another topic", chooseTopic];
+  const goTo = ([label, to]) => [label, () => showAnswer(label, to)];
+  const another = ["Choose another topic", () => showAnswer("Choose another topic", "menu")];
   const finish = ["Finish", askFeedback];
-  if (id !== "crisis") record("answer", id); // too private to keep, even on this device
 
-  const next = (answer.ask || []).map(([label, to]) => [label, () => showAnswer(label, to)]);
+  const next = [...near, ...(answer.ask || [])].map(goTo);
+  if (answer.dropin) next.push(goTo(["Drop-in times", "dropin"]));
+  if (also) next.unshift(goTo(["Help with " + also[0], also[1]]));
 
   // Advice has sources. Without them this is a question, a greeting or an emergency.
-  if (!answer.sources || answer.urgent) addChoices("", [...next, another]);
-  else if (id.startsWith("escalate") || id.startsWith("out") || id === "unknown") addChoices("", [...next, another, finish]);
+  if (id === "menu" || id === "hello" || id === "unknown") addChoices("", next);
+  else if (!answer.sources || answer.urgent) addChoices("", [...next, another]);
+  else if (answer.contact || id.startsWith("out")) addChoices("", [...next, another, finish]);
   else {
-    const noHelp = answer.escalate || "escalate";
+    // One way to reach a person is enough.
+    const hasPerson = (answer.ask || []).some(([, to]) => ANSWERS[to].contact);
     addChoices("", [
       ...next,
       "Did this help?",
       ["That helped", () => { record("helped", id); helped(); }],
-      ["That didn’t help", () => { record("not helped", id); showAnswer("That didn’t help", noHelp); }],
+      ["That didn’t help", () => { record("not helped", id); showAnswer("That didn’t help", answer.escalate || "escalate"); }],
+      ...(hasPerson ? [] : [goTo(["Need a person?", answer.person || "speak"])]),
       another,
     ]);
   }
@@ -162,14 +159,8 @@ function showAnswer(question, id) {
 function helped() {
   const mine = you("That helped");
   hannah("I’m glad that helped. Is there anything else you need?");
-  addChoices("", [["Choose another topic", chooseTopic], ["No, I’m finished", askFeedback]]);
+  addChoices("", [["Choose another topic", () => showAnswer("Choose another topic", "menu")], ["No, I’m finished", askFeedback]]);
   mine.scrollIntoView({ block: "start" });
-}
-
-function chooseTopic() {
-  const topics = document.getElementById("topics");
-  topics.scrollIntoView({ block: "start" });
-  topics.querySelector("button").focus({ preventScroll: true });
 }
 
 // ---------- Feedback ----------
@@ -196,7 +187,7 @@ function askComment(rating) {
   const end = (said) => {
     const last = you(said);
     hannah("Thank you. Take care, and come back any time.");
-    addChoices("", [["Choose another topic", chooseTopic]]);
+    addChoices("", [["Choose another topic", () => showAnswer("Choose another topic", "menu")]]);
     last.scrollIntoView({ block: "start" });
   };
   send.type = "submit";
@@ -227,7 +218,7 @@ form.addEventListener("submit", (event) => {
   // On touch screens, close the keyboard so it doesn't cover the answer.
   if (matchMedia("(pointer: coarse)").matches) input.blur();
   else input.focus();
-  const { id, meant, otherwise } = understand(question);
+  const { id, meant, otherwise, also, near } = understand(question);
   if (meant) checkSpelling(question, meant, id, otherwise);
-  else showAnswer(question, id);
+  else showAnswer(question, id, { also, near });
 });

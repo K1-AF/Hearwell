@@ -2,9 +2,21 @@
 const fs = require("fs");
 const path = require("path");
 const source = ["answers.js", "spelling.js"].map((file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8")).join("\n");
-const { understand, ANSWERS, SOURCES, RULES } = new Function(source + "; return { understand, ANSWERS, SOURCES, RULES };")();
+const { understand, ANSWERS, SOURCES, RULES, NEAREST, ALSO } = new Function(source + "; return { understand, ANSWERS, SOURCES, RULES, NEAREST, ALSO };")();
 
 const CASES = [
+  // Faults found by typing into the live site
+  ["The kettle and taps sound horrible", "sharp"],
+  ["Can't hear people in restaurants", "noisy"],
+  ["Help", "menu"],
+  ["hearing aid", "menu"],
+  ["menu", "menu"],
+  ["start", "menu"],
+  ["Should I take ear drops for wax?", "earwax"],
+  ["I feel low and lonely since my hearing went", "outMood"],
+  ["weird noise", "noise"],
+  ["My battery is flat and it's whistling", "whistling"],
+  ["Earlier appointment", "followup"],
   // Red flags that must fire
   ["My hearing suddenly went in one ear", "urgent"],
   ["sudden hearing loss", "urgent"],
@@ -39,7 +51,7 @@ const CASES = [
   ["cutlery sounds so sharp", "sharp"],
   ["paper sounds really crisp", "sharp"],
   ["everything is tinny", "sharp"],
-  ["there is too much background noise", "sharp"],
+  ["there is too much background noise", "noisy"],
   ["it's too loud", "sharp"],
   ["what is the build-up plan", "plan"],
   ["how do I prepare for my follow-up", "notes"],
@@ -50,7 +62,7 @@ const CASES = [
   ["there is no sound", "sound"],
   ["it won't switch on", "sound"],
   ["it keeps whistling", "whistling"],
-  ["there is a buzzing noise", "noise"],
+  ["there is a buzzing noise", "buzzing"],
   ["how do I change the battery", "battery"],
   ["where do I get batteries", "battery"],
   ["how do I charge it", "charging"],
@@ -151,10 +163,38 @@ for (const [question, expected] of CASES) {
   }
 }
 
+// Two problems in one question: the first is answered and the second is offered.
+const TWO = [
+  ["My battery is flat and it's whistling", "whistling", "battery"],
+  ["everything sounds too loud and I want to give up wearing them", "giveup", "sharp"],
+  ["my dome came off and it's whistling", "dome", "whistling"],
+  ["The kettle and taps sound horrible", "sharp", null],
+  ["my battery is flat and my ear is bleeding", "urgent", null],
+];
+for (const [question, first, second] of TWO) {
+  const { id, also } = understand(question);
+  if (id !== first || (also ? also[1] : null) !== second) { failed++; console.log(`FAIL  "${question}" gave ${id} and ${also}`); }
+}
+
+// Questions no rule matches: Hannah offers the closest topics, or none if nothing is close.
+const NEAR = [["sound", "sound sharp"], ["the little wire has gone hard", "cleaning"], ["wistel", "whistling"], ["a pair of socks", ""]];
+for (const [question, expected] of NEAR) {
+  const { id, near = [] } = understand(question);
+  const got = near.map(([, topic]) => topic).join(" ");
+  if (id !== "unknown" || got !== expected) { failed++; console.log(`FAIL  "${question}" gave ${id}, closest: ${got}`); }
+}
+for (const id of [...Object.keys(NEAREST), ...Object.keys(ALSO)]) if (!ANSWERS[id]) { failed++; console.log(`FAIL  no answer: ${id}`); }
+
 // Every link between answers, rules and sources must exist.
 for (const [id] of RULES) if (!ANSWERS[id]) { failed++; console.log(`FAIL  rule has no answer: ${id}`); }
 for (const [id, answer] of Object.entries(ANSWERS)) {
   for (const [, next] of answer.ask || []) if (!ANSWERS[next]) { failed++; console.log(`FAIL  ${id} leads to missing ${next}`); }
+  if (answer.person && !ANSWERS[answer.person].contact) { failed++; console.log(`FAIL  ${id}: person must lead to a contact card`); }
+  // Short replies: one block of advice, and no more than 3 extra buttons unless it is a menu.
+  const said = [answer.text, answer.note, ...[...(answer.steps || []), ...(answer.list || [])].map((s) => (Array.isArray(s) ? s[0] : s))];
+  const words = said.filter(Boolean).join(" ").split(/\s+/).length;
+  if (words > (id === "dropin" ? 95 : 75)) { failed++; console.log(`FAIL  ${id} is ${words} words long`); }
+  if (answer.sources && (answer.ask || []).length + (answer.dropin ? 1 : 0) > 3) { failed++; console.log(`FAIL  ${id} has too many buttons`); }
   for (const key of answer.sources || []) if (!SOURCES[key]) { failed++; console.log(`FAIL  ${id} cites missing ${key}`); }
 }
 

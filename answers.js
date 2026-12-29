@@ -8,8 +8,6 @@ const SERVICE = {
   text: "07551 360721",
   email: "uhsussex.audiologybrighton@nhs.net",
   repairs: "Repair appointments at Sussex House, Brighton are offered within 2 working days.",
-  dropIn: "Drop-in for new tubing and free batteries: every Tuesday, 10am to 12pm, Sussex House, Abbey Road, Brighton BN2 1ES. No appointment needed.",
-  rnid: "RNID runs free drop-ins in West Sussex. For dates, call 0808 808 0123 or text 07360 268 988.",
 };
 
 const SPARES = "Tip from a hearing aid user: keep a spare set of domes and tubes, and wax guards if your aid uses them. If a part goes missing, you won’t be without hearing for days. Ask your audiology service how to get spares.";
@@ -36,7 +34,7 @@ const SOURCES = {
     url: "https://www.royalfree.nhs.uk/patients-and-visitors/patient-information-leaflets/hearing-aid-fittings-with-a-thin-tube",
   },
   trust: {
-    label: "University Hospitals Sussex, Hearing aid users information (Dec 2024)",
+    label: "University Hospitals Sussex, Hearing aid booklet (2024)",
     url: "https://www.uhsussex.nhs.uk/wp-content/uploads/2021/05/2036.5-Hearing-aid-users-information-2024.pdf",
   },
   nhsAids: { label: "NHS, Hearing aids and implants", url: "https://www.nhs.uk/tests-and-treatments/hearing-aids-and-implants/" },
@@ -48,6 +46,14 @@ const SOURCES = {
   nhsCrisis: {
     label: "NHS, Help for suicidal thoughts",
     url: "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/",
+  },
+  nhsMood: {
+    label: "NHS, Low mood, sadness and depression",
+    url: "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/low-mood-sadness-depression/",
+  },
+  nhsLonely: {
+    label: "NHS, Feeling lonely",
+    url: "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/feeling-lonely/",
   },
   nhsLoss: { label: "NHS, Hearing loss", url: "https://www.nhs.uk/conditions/hearing-loss/" },
   rnidUsed: {
@@ -67,17 +73,34 @@ const SOURCES = {
 };
 
 // ---------- Answers ----------
+// Keep each reply to one short block of advice. The tests fail if one is over 75 words.
 // steps: text, or [text, picture name from pictures.js]
 // list: the same, for places or options that are not in order
-// contact: "repair", "followup", "lost" or "general" shows ways to reach audiology
 // ask: buttons that lead to another answer (a decision tree)
+// person: where "Need a person?" leads, if not to "speak"
+// dropin: adds a "Drop-in times" button
+// contact: shows the contact card. Only answers about reaching a person have one.
 // escalate: where "That didn't help" leads, if not to a repair
 // links: extra buttons, such as a helpline
 // Ids that start with "out" are out of scope: Hannah says so and points to who can help.
+const TOPICS = [
+  ["Getting used to them", "adjust"],
+  ["Whistling or feedback", "whistling"],
+  ["No sound or low volume", "sound"],
+  ["Batteries", "battery"],
+  ["Cleaning & tubing", "cleaning"],
+  ["Fit & comfort", "fit"],
+  ["Phone & TV", "phonetv"],
+  ["Lost or broken", "lostbroken"],
+  ["Speak to someone", "speak"],
+];
+
 const ANSWERS = {
+  menu: { text: "Here is what I can help with. Choose one, or type your question.", ask: TOPICS },
+
   // Safety
   urgent: {
-    text: "Please get medical help today. Ask your GP for an urgent appointment, or call NHS 111. Sudden hearing loss, ear pain, bleeding, discharge or dizziness can need quick treatment.",
+    text: "Please get medical help today. Call NHS 111, or ask your GP for an urgent appointment. Sudden hearing loss, ear pain, bleeding, discharge or dizziness can need quick treatment.",
     urgent: "111",
     sources: ["nhsLoss"],
   },
@@ -94,7 +117,7 @@ const ANSWERS = {
   crisis: {
     text: "I’m so sorry. You don’t have to face this alone. Please talk to someone now. If anyone is hurt, or might be about to hurt themselves, call 999.",
     urgent: "111",
-    links: [["Call Samaritans 116 123", "tel:116123"], ["Call 999", "tel:999"]],
+    links: [["Call Samaritans 116 123", "tel:116123"], ["Call 999", "tel:999"]],
     note: "Samaritans is free, and open day and night.",
     sources: ["nhsCrisis"],
   },
@@ -115,13 +138,19 @@ const ANSWERS = {
       ["I’m not sure", "urgent"],
     ],
   },
+  headache: {
+    text: "If your hearing aids seem to give you unusual headaches, stop wearing them and ask audiology for advice.",
+    note: "If a headache is sudden and very bad, call 999.",
+    ask: [["Contact audiology", "speak"]],
+    sources: ["berkshire", "nhsStroke"],
+  },
 
-  // Topics
-  // Getting used to it: a menu, then answers in the words people use
+  // Getting used to them: a menu, then answers in the words people use
   adjust: {
     text: "The first few days can feel like a shock. That’s normal. What’s bothering you most?",
     ask: [
       ["Everything sounds sharp or loud", "sharp"],
+      ["I can’t hear in noisy places", "noisy"],
       ["I feel tired", "tired"],
       ["My own voice sounds odd", "ownvoice"],
       ["I want to give up", "giveup"],
@@ -129,27 +158,41 @@ const ANSWERS = {
     ],
   },
   sharp: {
-    text: "Everyday sounds like paper, cutlery and dishes can seem very sharp at first. Your brain hasn’t heard them clearly for a while. This usually settles as you get used to it.",
+    text: "Everyday sounds, like cutlery, taps or the kettle, can seem very sharp at first. Your brain hasn’t heard them clearly for a while. This usually settles as you get used to it.",
     ask: [["See the build-up plan", "plan"]],
+    person: "followup",
     escalate: "escalateFollowup",
-    sources: ["audiologist", "trust", "rnidUsed"],
+    sources: ["audiologist", "trust"],
+  },
+  noisy: {
+    text: "Noisy places are hard for most people with hearing loss. Hearing aids help, but they don’t make your hearing perfect.",
+    list: [
+      "Sit with your back to a wall, or to the noise.",
+      "Face the person speaking, so you can see their lips.",
+      "Practise somewhere quiet first, then build up to busier places.",
+    ],
+    note: "If it doesn’t get easier, ask for an earlier follow-up. Some hearing aids can have a setting for noisy places.",
+    ask: [["See the build-up plan", "plan"], ["Ask for an earlier follow-up", "followup"]],
+    escalate: "escalateFollowup",
+    sources: ["trust", "berkshire", "nhsAids"],
   },
   tired: {
     text: "Feeling tired sooner is common. Your brain is processing much more sound than before. Take short breaks, and it should ease with time.",
     ask: [["See the build-up plan", "plan"]],
+    person: "followup",
     escalate: "escalateFollowup",
     sources: ["audiologist"],
   },
   ownvoice: {
-    text: "Many people say their voice sounds echoey, boomy or “like talking in a barrel”. The aid partly blocks the ear, so the sound of your voice stays in. It’s normal, and your audiologist can adjust the settings or earmould.",
-    note: "Tip: read aloud for 5 to 10 minutes a day, or record short voice messages and play them back. If it still bothers you, tell your audiologist at your follow-up, or sooner if it stops you wearing them.",
-    ask: [["Contact audiology", "followup"]],
+    text: "Many people say their voice sounds echoey, boomy or “like talking in a barrel”. That’s normal. The aid partly blocks your ear, so the sound of your voice stays in.",
+    note: "Try reading aloud for 5 to 10 minutes a day. If it still bothers you, your audiologist can adjust the settings or earmould.",
+    person: "followup",
     escalate: "escalateFollowup",
     sources: ["audiologist", "trust"],
   },
   giveup: {
     text: "Lots of people feel this in the first weeks, and it usually gets easier. Try the build-up plan. If it’s still hard, your audiologist can change the settings, so you don’t have to wait for your follow-up.",
-    ask: [["Build-up plan", "plan"], ["Contact audiology", "followup"]],
+    ask: [["See the build-up plan", "plan"], ["Ask for an earlier follow-up", "followup"]],
     escalate: "escalateFollowup",
     sources: ["audiologist", "nhsAids"],
   },
@@ -163,29 +206,25 @@ const ANSWERS = {
     ],
     note: "Don’t test them first at a big family dinner or a noisy café.",
     ask: [["Notes for your audiologist", "notes"]],
+    person: "followup",
     escalate: "escalateFollowup",
     sources: ["audiologist", "rnidUsed"],
   },
   wearTime: {
     text: "The more you wear your hearing aids, the more they will help. Wear them even when you don’t think you need to. It is easier to practise somewhere quiet first.",
-    note: "Take them out to sleep, and before a shower or bath. If you are not sure how long to wear them each day, ask your audiologist.",
+    note: "Take them out to sleep, and before a shower or bath.",
     ask: [["See the build-up plan", "plan"]],
+    person: "followup",
     escalate: "escalateFollowup",
     sources: ["trust", "berkshire"],
   },
   notes: {
-    text: "Keep notes on what worked and what didn’t, and in which situations. Your audiologist can then adjust settings based on your real life.",
-    steps: ["Where was it hard?", "What sounded wrong?", "How many hours did you wear them?"],
-    note: "A notebook by your bed or chair works well. Take it to your follow-up.",
-    ask: [["Contact audiology", "followup"]],
+    text: "Keep notes on what worked and what didn’t. Your audiologist can then adjust the settings to suit your real life.",
+    list: ["Where was it hard?", "What sounded wrong?", "How many hours did you wear them?"],
+    note: "Take your notes to your follow-up.",
+    person: "followup",
     escalate: "escalateFollowup",
     sources: ["audiologist"],
-  },
-  followup: {
-    text: "You don’t have to wait for your planned appointment. Ask audiology for an earlier follow-up to adjust your hearing aids.",
-    contact: "followup",
-    ask: [["Preparing for your follow-up", "notes"]],
-    sources: ["trust", "nhsAids"],
   },
 
   // Daily life
@@ -200,21 +239,21 @@ const ANSWERS = {
     ],
   },
   water: {
-    text: "No, take your hearing aids out before a shower, bath or swim. Take them out before you wash your hair too. Water can damage them.",
-    note: "Leave them somewhere dry, away from the bathroom. Put them back in when your ears and hair are dry.",
+    text: "Take your hearing aids out before a shower, bath or swim, and before you wash your hair. Water can damage them.",
+    note: "Leave them somewhere dry. Put them back in when your ears and hair are dry.",
     ask: [["My hearing aid got wet", "wet"]],
     sources: ["trust", "berkshire", "royalfree"],
   },
   wet: {
     text: "Take it out as soon as you can. Drying it may save it.",
     steps: [
-      ["Take out the battery and put it in a battery recycling bin.", "drawerOpen"],
+      ["Take out the battery.", "drawerOpen"],
       ["Wipe the hearing aid with a soft, dry cloth.", "wipe"],
-      ["Leave the drawer open overnight in a warm, dry place, such as an airing cupboard.", "overnight"],
+      ["Leave the drawer open overnight somewhere warm and dry.", "overnight"],
       ["Put in a new battery the next day.", "batteryIn"],
     ],
-    note: "Keep it away from strong heat, such as a hairdryer or radiator. If it still doesn’t work, ask audiology to look at it, and ask if there is a charge.",
-    contact: "repair",
+    note: "Keep it away from strong heat, such as a hairdryer or radiator. If it still doesn’t work, it may need a repair.",
+    person: "repair",
     sources: ["royalfree", "trust"],
   },
   sleeping: {
@@ -224,10 +263,10 @@ const ANSWERS = {
   },
   glasses: {
     text: "Most people can wear hearing aids with both.",
-    steps: [
+    list: [
       "Glasses: if it feels crowded behind your ear, an optician can often adjust the arms.",
-      "Masks: ones that tie behind your head are best. Ear loops can pull a hearing aid off.",
-      "Take a mask off slowly, one side at a time, while you sit or stand still. Then check your hearing aids are still in place.",
+      "Masks: ones that tie behind your head are best, as ear loops can pull a hearing aid off.",
+      "Take a mask off slowly, one side at a time. Then check your hearing aids are still in place.",
     ],
     sources: ["berkshire", "masks"],
   },
@@ -235,15 +274,12 @@ const ANSWERS = {
   exercise: {
     text: "I don’t have checked advice about exercise. Please ask audiology what is best for your hearing aids. For swimming, always take them out.",
     ask: [["Showers, baths and swimming", "water"]],
-    contact: "general",
     sources: ["berkshire"],
   },
-
   // No published source was found for travel either.
   travel: {
     text: "I don’t have checked advice about flying or holidays. Please ask audiology before you go. It is a good idea to pack spare batteries, domes and tubes.",
     ask: [["Keep a spare parts kit", "spares"]],
-    contact: "general",
     sources: ["wearer"],
   },
 
@@ -260,31 +296,47 @@ const ANSWERS = {
   },
   carerWear: {
     text: "Many people find the first weeks hard, and you can help.",
-    steps: [
+    list: [
       "Ask what bothers them most. Is it loud sounds, their own voice, or feeling tired?",
       "Start at home, somewhere quiet, and build up together.",
       "Check the hearing aids are clean and the batteries work.",
-      "Write down what is hard, to show the audiologist.",
     ],
-    note: "Someone with dementia may need more encouragement, and help to put them in and take them out.",
-    contact: "followup",
+    note: "Someone with dementia may need more encouragement, and help to put them in.",
     ask: [["See the build-up plan", "plan"]],
+    person: "followup",
     escalate: "escalateFollowup",
     sources: ["audiologist", "dementia"],
   },
   talk: {
     text: "Small changes make it much easier for someone with hearing loss to follow you.",
-    steps: [
+    list: [
       "Get their attention before you speak.",
       "Face them, in good light, away from noise.",
       "Speak clearly, but not too slowly. Don’t shout.",
       "If they miss something, say it in a different way.",
     ],
-    note: "Hearing aids help, but they don’t make every word clear. Ask if they need to see your lips.",
+    person: "followup",
     escalate: "escalateFollowup",
     sources: ["trust"],
   },
 
+  ageLoss: {
+    text: "Hearing loss that comes with age is very common. Its medical name is presbycusis. It usually happens slowly, so many people don’t notice it at first.",
+    note: "Hearing aids can’t cure it, but they help you make the most of the hearing you have.",
+    ask: [["Getting used to hearing aids", "adjust"]],
+    sources: ["trust", "nhsLoss"],
+  },
+
+  // Sound
+  cantHear: {
+    text: "Let’s find out what is happening. When is it hard to hear?",
+    ask: [
+      ["All the time: the sound is low or gone", "sound"],
+      ["In noisy places or groups", "noisy"],
+      ["On the phone or TV", "phonetv"],
+      ["My hearing itself has changed", "checkHearing"],
+    ],
+  },
   sound: {
     text: "Let’s check the simple things first.",
     steps: [
@@ -294,7 +346,14 @@ const ANSWERS = {
       "Switch the aid off, then on again. This resets the volume.",
     ],
     note: "If your hearing itself has suddenly changed, call NHS 111 today.",
+    person: "repair",
     sources: ["trust", "nhsLoss"],
+  },
+  onoff: {
+    text: "To switch it on, close the battery drawer fully. To switch it off, open the drawer.",
+    note: "If it won’t come on, try a new battery.",
+    ask: [["Show me how to change a battery", "battery"], ["It still won’t work", "sound"]],
+    sources: ["trust"],
   },
   whistling: {
     text: "Whistling often means the hearing aid is not sitting snugly in your ear.",
@@ -303,9 +362,34 @@ const ANSWERS = {
       "Make sure a hat, scarf or hand is not covering it.",
       ["Check the tube for splits. A split tube needs replacing.", "checkTube"],
     ],
-    note: "Earwax can also cause whistling. Your GP can check for it. If your mould is old or loose, ask audiology for a new one.",
+    note: "An old or loose mould can cause it too, and so can earwax.",
+    ask: [["Wax in my ears", "earwax"]],
+    person: "repair",
     sources: ["trust", "rnidFix"],
   },
+  noise: {
+    text: "What kind of noise is it?",
+    ask: [
+      ["Whistling or squealing", "whistling"],
+      ["Buzzing or humming", "buzzing"],
+      ["Crackling", "crackling"],
+      ["Everyday sounds seem odd or loud", "sharp"],
+      ["It’s in my ears, not the aid", "outTinnitus"],
+    ],
+  },
+  buzzing: {
+    text: "Buzzing, humming or rushing can mean the aid is on the loop or “T” setting. Switch it off, then on again.",
+    note: "Some electrical equipment can cause it too. Try moving a few steps away.",
+    person: "repair",
+    sources: ["trust", "berkshire"],
+  },
+  crackling: {
+    text: "Crackling can be your hair brushing the microphone. If it carries on, the hearing aid needs a repair.",
+    person: "repair",
+    sources: ["trust"],
+  },
+
+  // Batteries
   battery: {
     text: "NHS hearing aid batteries are free. Here is how to change one.",
     steps: [
@@ -314,20 +398,21 @@ const ANSWERS = {
       ["Put it in the right way up. Match the + sign to the drawer.", "batteryIn"],
       ["Close the drawer. If it won’t close, turn the battery over.", "drawerClosed"],
     ],
-    note: SERVICE.dropIn + " Keep batteries away from children and pets.",
+    note: "Keep batteries away from children and pets.",
     ask: [["My battery runs out quickly", "drain"]],
+    dropin: true,
     sources: ["trust", "leicester"],
   },
   drain: {
-    text: "NHS leaflets say a battery usually lasts about 1 to 2 weeks. It depends on your hearing aid and how long you wear it each day.",
+    text: "A battery usually lasts about 1 to 2 weeks. It depends on your hearing aid and how long you wear it.",
     steps: [
-      ["Open the battery drawer every time you take the aid out. This switches it off.", "drawerOpen"],
+      ["Open the battery drawer every time you take the aid out.", "drawerOpen"],
       ["Leave the drawer open all night.", "overnight"],
       ["Try a battery from a different pack.", "batteryIn"],
     ],
-    note: "If new batteries still run out in less than a week, ask audiology to check your hearing aid.",
-    contact: "repair",
+    note: "If new batteries still last less than a week, ask audiology to check your hearing aid.",
     ask: [["Show me how to change a battery", "battery"]],
+    person: "repair",
     sources: ["trust", "berkshire", "royalfree"],
   },
   beep: {
@@ -337,16 +422,17 @@ const ANSWERS = {
   },
   batteryCard: {
     text: "Please ask audiology about a new battery card or book.",
-    contact: "general",
-    ask: [["Find a drop-in", "dropin"]],
+    ask: [["Contact audiology", "speak"]],
+    dropin: true,
     sources: ["trust"],
   },
   charging: {
     text: "Most NHS hearing aids use small batteries that you replace, not a charger. If yours came with a charger, please ask audiology for help with it.",
     ask: [["Show me how to change a battery", "battery"]],
-    contact: "general",
     sources: ["trust"],
   },
+
+  // Cleaning, tubes and domes
   cleaning: {
     text: "Clean your hearing aid every night when you take it out.",
     steps: [
@@ -354,11 +440,11 @@ const ANSWERS = {
       ["Check the tube is not blocked with wax or water.", "checkTube"],
       ["Open the battery drawer and leave the aid somewhere dry overnight.", "overnight"],
     ],
-    note: "Never get the hearing aid itself wet. The tube needs changing about every 6 months. " + SERVICE.dropIn,
+    note: "Never get the hearing aid itself wet. The tube needs changing about every 6 months.",
     ask: [["A dome came off", "dome"], ["Keep a spare parts kit", "spares"]],
+    dropin: true,
     sources: ["trust"],
   },
-
   // A dome is the soft tip on a thin tube
   dome: {
     text: "The dome is the soft tip that goes in your ear. Did it stay in your ear?",
@@ -371,7 +457,6 @@ const ANSWERS = {
   domeStuck: {
     text: "Don’t try to remove it yourself. Contact your GP or NHS 111, even if you are not sure it is there. Don’t put that hearing aid back in until your ear has been checked.",
     urgent: "111",
-    note: "You can also call audiology on " + SERVICE.phone + ".",
     sources: ["norfolk", "royalfree"],
   },
   domeNew: {
@@ -379,23 +464,34 @@ const ANSWERS = {
     steps: [
       ["Don’t push the old dome back on. It could come off in your ear.", "domeOff"],
       ["Find the right spare. Red is for your right ear, and blue is for your left.", "newTube"],
-      ["Take off the old tube. Some pull off and some unscrew, so check your leaflet.", "attachTube"],
-      ["Fit the new tube the same way. Check it is firm before you wear it.", "tubeOn"],
+      ["Take off the old tube. Some pull off and some unscrew.", "attachTube"],
+      ["Fit the new tube the same way. Check it is firm.", "tubeOn"],
     ],
-    note: "No spare, or not sure? Audiology can do it for you. " + SERVICE.dropIn,
+    note: "Not sure? Audiology can do it for you.",
     ask: [["Book replacements", "parts"], ["Keep a spare parts kit", "spares"]],
+    dropin: true,
     sources: ["trust", "royalfree", "leicester"],
-  },
-  parts: {
-    text: "Ask audiology for new tubes and domes. Say which ear they are for, and ask for a spare set too.",
-    contact: "parts",
-    sources: ["trust"],
   },
   spares: {
     text: SPARES,
     ask: [["Ask for spares", "parts"]],
     sources: ["wearer"],
   },
+  waxWhere: {
+    text: "Where is the wax?",
+    ask: [["In my ear", "earwax"], ["In the hearing aid or tube", "cleaning"]],
+  },
+  earwax: {
+    text: "Please ask a pharmacist or your GP surgery about wax in your ear. Check with them before you use ear drops.",
+    list: [
+      "Don’t put cotton buds, fingers or anything else in your ear. They push the wax further in.",
+      "If your ear is painful or itchy, or has discharge, stop wearing your hearing aid and see your GP.",
+    ],
+    ask: [["Wax in my hearing aid", "cleaning"]],
+    sources: ["nhsWax", "berkshire"],
+  },
+
+  // Fit
   fit: {
     text: "Which type of hearing aid is it?",
     ask: [
@@ -405,40 +501,40 @@ const ANSWERS = {
     ],
   },
   fitMould: {
-    text: "Here is how to put in a hearing aid with a mould. The red mark is for your right ear, and blue is for your left.",
+    text: "The red mark is for your right ear, and blue is for your left.",
     steps: [
       ["Hold the mould by its curved edge. Point the tip into your ear.", "mould"],
       "Twist it slightly, and tuck the top part under the fold of your ear.",
       "Pull your earlobe down with your other hand, and push the mould in firmly.",
       ["Place the hearing aid behind your ear.", "aidOnEar"],
     ],
-    note: "If it still feels loose or uncomfortable, ask audiology to check the fit.",
+    person: "followup",
     sources: ["trust", "rnidFix"],
   },
   fitOpen: {
-    text: "Here is how to put in a hearing aid with a thin tube. The red mark is for your right ear, and blue is for your left.",
+    text: "The red mark is for your right ear, and blue is for your left.",
     steps: [
       ["Place the hearing aid behind your ear. Let the tube hang in front.", "aidOnEar"],
       "Push the soft tip in until the tube lies flat against your head.",
       "Pull your earlobe down with your other hand if that helps.",
       "Tuck the thin strip into the bowl of your ear, if yours has one.",
     ],
-    note: "If it still feels loose or uncomfortable, ask audiology to check the fit.",
+    person: "followup",
     sources: ["trust", "rnidFix"],
   },
   sore: {
     text: "A sore ear often means the mould or tip is not in quite right. Take it out and rest your ear. Then ask audiology to check the fit.",
-    ask: [["Show me how to put it in", "fit"]],
-    contact: "followup",
+    ask: [["Show me how to put it in", "fit"], ["Contact audiology", "followup"]],
     sources: ["trust"],
   },
+
+  // Phone and TV
   phonetv: {
     text: "Small changes can make the phone and TV much clearer.",
-    steps: [
-      ["Phone: hold it near the top of your ear, by the hearing aid.", "phone"],
-      "Or use speakerphone.",
+    list: [
+      ["Phone: hold it near the top of your ear, by the hearing aid. Or use speakerphone.", "phone"],
       "TV: a TV amplifier or loop sends the sound straight to your hearing aids.",
-      "Ask audiology if the loop or “T” setting is switched on in your aids.",
+      "Loops: ask audiology if the loop or “T” setting is switched on in your aids.",
     ],
     note: "For equipment in Brighton and Hove, call the council’s Access Point on 01273 295555.",
     sources: ["trust", "nhsAids", "rnidLoop"],
@@ -446,9 +542,10 @@ const ANSWERS = {
   bluetooth: {
     text: "Not all NHS hearing aids can connect to a phone. Ask audiology if yours can, and what extra equipment you may need.",
     ask: [["Other ways to use the phone and TV", "phonetv"]],
-    contact: "general",
     sources: ["trust"],
   },
+
+  // Lost or broken
   lostbroken: {
     text: "I’m sorry to hear that. What has happened?",
     ask: [
@@ -459,76 +556,93 @@ const ANSWERS = {
     ],
   },
   lost: {
-    text: "Don’t worry, audiology can replace it. Have a good look first, in pockets, bedding and bags. Then contact audiology.",
+    text: "Don’t worry, audiology can replace it. Have a good look first, in pockets, bedding and bags.",
     note: "There is usually a charge of £72 for each lost hearing aid. Some people don’t have to pay, so please ask.",
-    contact: "lost",
-    ask: [["Keep a spare parts kit", "spares"]],
+    ask: [["Ask for a replacement", "replace"], ["Keep a spare parts kit", "spares"]],
     sources: ["trust", "nhsAids"],
   },
   broken: {
     text: "Audiology can repair it, and NHS repairs are free. Please don’t try to glue or mend it yourself.",
-    steps: [
-      "Contact audiology to book a repair appointment.",
-      "Or post it to Audiology with your battery card and a note saying what is wrong.",
-    ],
-    note: SERVICE.repairs,
-    contact: "repair",
-    ask: [["Keep a spare parts kit", "spares"]],
+    note: "You can also post it to them, with your battery card and a note saying what is wrong.",
+    ask: [["Book a repair", "repair"], ["Keep a spare parts kit", "spares"]],
     sources: ["trust", "nhsAids"],
   },
-  noise: {
-    text: "A few things can cause odd noises.",
-    steps: [
-      "Rushing or buzzing: it may be on the loop or “T” setting. Switch the aid off and on again.",
-      "Crackling: hair may be brushing the microphone. If it carries on, it needs a repair.",
-    ],
-    note: "If your hearing aids are new, some of these may be everyday sounds you had stopped hearing.",
-    contact: "repair",
-    ask: [["The noise is in my ears, not the aid", "outTinnitus"]],
-    sources: ["trust", "rnidFix"],
-  },
+
+  // Reaching a person. These are the only answers with the contact card.
   speak: {
-    text: "Of course. Here is how to reach a person in audiology.",
-    contact: "general",
+    text: "Here is how to reach a person in audiology.",
+    contact: "Hearing aid question",
     ask: [["Preparing for your follow-up", "notes"]],
+    dropin: true,
     sources: ["trust"],
   },
-
+  followup: {
+    text: "You don’t have to wait for your planned appointment. Contact audiology and ask for an earlier follow-up, so they can adjust your hearing aids.",
+    contact: "Earlier hearing aid follow-up",
+    ask: [["Preparing for your follow-up", "notes"]],
+    sources: ["trust", "nhsAids"],
+  },
+  repair: {
+    text: "Contact audiology to book a repair. " + SERVICE.repairs,
+    contact: "Hearing aid repair appointment",
+    sources: ["trust"],
+  },
+  parts: {
+    text: "Ask audiology for new tubes and domes. Say which ear they are for, and ask for a spare set too.",
+    contact: "Replacement tubes and domes",
+    dropin: true,
+    sources: ["trust"],
+  },
+  replace: {
+    text: "Contact audiology and tell them you have lost a hearing aid.",
+    contact: "Lost hearing aid",
+    sources: ["trust"],
+  },
+  // What happens after "That didn't help"
+  escalate: {
+    text: "I’m sorry that didn’t help. A person can take it from here.",
+    contact: "Hearing aid repair appointment",
+    dropin: true,
+    sources: ["trust"],
+  },
+  escalateFollowup: {
+    text: "I’m sorry that didn’t help. Please don’t struggle on alone. Ask audiology for an earlier follow-up, so they can change the settings.",
+    contact: "Earlier hearing aid follow-up",
+    ask: [["Notes for your audiologist", "notes"]],
+    sources: ["trust", "nhsAids"],
+  },
   dropin: {
-    text: "These drop-ins change tubing and give free batteries. You don’t need an appointment.",
+    text: "Drop-ins change tubing and give free batteries. No appointment needed.",
     list: [
       "Brighton: every Tuesday, 10am to 12pm. Sussex House, Abbey Road, BN2 1ES.",
-      "Brighton: 1st Monday of the month, 2pm to 4pm. Friends Meeting House, Ship Street, BN1 1AF.",
-      "Hove: 1st Friday of the month, 1pm to 3pm. Hove Polyclinic, Nevill Avenue, BN3 7HY.",
-      "Lewes: 3rd Wednesday of the month, 10.30am to 12pm. House of Friendship, 208 High Street, BN7 2NS.",
-      "Peacehaven: 1st Friday of the month, 10am to 11am. Community House, Meridian Way, BN10 8BB.",
+      "Brighton: 1st Monday each month, 2pm to 4pm. Friends Meeting House, Ship Street, BN1 1AF.",
+      "Hove: 1st Friday each month, 1pm to 3pm. Hove Polyclinic, Nevill Avenue, BN3 7HY.",
+      "Lewes: 3rd Wednesday each month, 10.30am to 12pm. House of Friendship, 208 High Street, BN7 2NS.",
+      "Peacehaven: 1st Friday each month, 10am to 11am. Community House, Meridian Way, BN10 8BB.",
     ],
-    note: "Times can change, so check before you travel. " + SERVICE.rnid + " If your hearing aid has a fault, book a repair instead.",
-    contact: "general",
+    note: "Check before you travel. For West Sussex, call RNID on 0808 808 0123.",
     sources: ["trust"],
   },
   appointment: {
-    text: "I can’t see, book or change appointments. Audiology can do that for you. If you can’t go to an appointment, tell them as soon as you can.",
-    contact: "general",
-    ask: [["Preparing for your follow-up", "notes"]],
+    text: "I can’t see, book or change appointments, but audiology can. If you can’t go to an appointment, tell them as soon as you can.",
+    ask: [["Contact audiology", "speak"], ["Ask for an earlier follow-up", "followup"]],
     sources: ["trust"],
   },
   about: {
     text: "I’m Hannah, a computer program, not a person. I match key words in your question to answers written in advance. I don’t use an AI model, and I can’t give medical advice.",
-    note: "I can help with new NHS hearing aids: getting used to them, whistling, sound, batteries, cleaning, fit, phone and TV, and lost or broken aids.",
-    ask: [["Speak to a real person", "speak"]],
+    ask: [["See what I can help with", "menu"], ["Speak to a real person", "speak"]],
   },
 
   // Out of scope
   outTinnitus: {
-    text: "I can’t help with tinnitus, which is ringing, buzzing or humming in your ears. It is not usually a sign of anything serious, but please see your GP if you have it often or it bothers you.",
-    note: "Call 999 or go to A&E if it started after a head injury, or if you also have sudden hearing loss, a weak face or a spinning feeling. Ask for an urgent GP appointment if it beats in time with your pulse.",
-    links: [["Call Tinnitus UK 0800 018 0527", "tel:08000180527"]],
+    text: "I can’t help with tinnitus, which is ringing, buzzing or humming in your ears. It is not usually serious, but see your GP if you have it often or it bothers you.",
+    note: "Call 999 if it started after a head injury, or if you also have sudden hearing loss, a weak face or a spinning feeling. If it beats in time with your pulse, ask for an urgent GP appointment.",
+    links: [["Call Tinnitus UK 0800 018 0527", "tel:08000180527"]],
     ask: [["The noise comes from my hearing aid", "noise"]],
     sources: ["nhsTinnitus"],
   },
   outImplant: {
-    text: "I only know about NHS hearing aids that sit behind the ear. Implants and bone anchored hearing aids work differently, so please ask the hospital team who look after yours.",
+    text: "I only know about NHS hearing aids that sit behind the ear. Please ask the hospital team who look after your implant or bone anchored hearing aid.",
     note: "If you are wondering whether an implant could help you, ask your audiologist.",
     links: [["Read about implants on the NHS website", "https://www.nhs.uk/tests-and-treatments/hearing-aids-and-implants/"]],
     sources: ["nhsAids"],
@@ -538,46 +652,43 @@ const ANSWERS = {
     ask: [["A child under 18", "outChildHelp"], ["An adult", "carers"]],
   },
   outChildHelp: {
-    text: "I can only help with adults’ hearing aids. Children’s hearing aids need different care, so please ask your child’s audiology team.",
-    note: "The National Deaf Children’s Society can also help. If a child has sudden hearing loss, earache or discharge, ask for an urgent GP appointment or call 111.",
+    text: "I can only help with adults’ hearing aids. Please ask your child’s audiology team, or the National Deaf Children’s Society.",
+    note: "If a child has sudden hearing loss, earache or discharge, ask for an urgent GP appointment or call 111.",
     links: [["National Deaf Children’s Society", "https://www.ndcs.org.uk/"]],
     sources: ["nhsAids", "nhsTests"],
   },
   outPrivate: {
-    text: "I can’t compare or recommend private hearing aids. NHS hearing aids are free, on a long-term loan. So are their batteries, repairs and follow-up appointments.",
-    note: "If you already have private hearing aids, contact the company that supplied them. The NHS says private aids can cost from £500 to £3,500 or more each.",
+    text: "I can’t compare private hearing aids. NHS hearing aids are free, on a long-term loan. So are their batteries, repairs and follow-ups.",
+    note: "The NHS says private aids can cost from £500 to £3,500 or more each. If you already have them, contact the company that supplied them.",
     ask: [["How to get NHS hearing aids", "outTest"]],
     sources: ["nhsAids"],
   },
   outTest: {
     text: "I can’t test your hearing, but hearing tests are free on the NHS.",
     list: [
-      "If you already have NHS hearing aids, call audiology. They suggest a check every 3 years, or sooner if your hearing has changed.",
+      "If you have NHS hearing aids, call audiology. They suggest a check every 3 years, or sooner if your hearing has changed.",
       "If you don’t have hearing aids, ask your GP to refer you.",
     ],
     note: "If your hearing has got worse over a few days or weeks, call NHS 111 today.",
-    contact: "general",
+    ask: [["Contact audiology", "speak"]],
     sources: ["nhsTests", "trust"],
-  },
-  outWax: {
-    text: "I can’t help with wax in your ears, but a pharmacist can. Don’t use cotton buds or your fingers, as they push the wax further in.",
-    note: "See the nurse at your GP surgery if it hasn’t cleared after 5 days, or if your ear is badly blocked.",
-    ask: [["Wax in my hearing aid", "cleaning"]],
-    sources: ["nhsWax"],
   },
   outArea: {
     text: "The contacts and drop-ins I know are for Brighton, Hove and Haywards Heath. If you live somewhere else, please contact the audiology service that gave you your hearing aids.",
-    note: "My advice on using hearing aids is still useful, but follow your own service’s leaflet if it says something different.",
     links: [["Find local support from RNID", "https://rnid.org.uk/information-and-support/local-support-services/"]],
     ask: [["Show the Brighton drop-ins", "dropin"]],
     sources: ["trust", "nhsAids"],
   },
   outMood: {
-    text: "I’m sorry you’re feeling low. I can’t help with this, but other people can. Please talk to your GP or someone you trust.",
-    note: "Samaritans will listen at any time, day or night. It’s free to call. If getting used to hearing aids is part of it, your audiologist can help too.",
-    links: [["Call Samaritans 116 123", "tel:116123"]],
+    text: "I’m sorry to hear that. Most people feel low or lonely sometimes, and support is there.",
+    list: [
+      "Talk to someone you trust, or your GP. A GP may know of local groups you could join.",
+      "RNID supports people with hearing loss.",
+    ],
+    links: [["Call RNID 0808 808 0123", "tel:08088080123"]],
+    note: "If you’re struggling to cope, you can also call Samaritans on 116 123.",
     ask: [["Getting used to hearing aids", "adjust"]],
-    sources: ["nhsCrisis"],
+    sources: ["nhsMood", "nhsLonely"],
   },
   outMedical: {
     text: "I can only help with hearing aids, so I can’t advise on other health problems. Please ask a pharmacist or your GP.",
@@ -585,27 +696,16 @@ const ANSWERS = {
     links: [["Call 111", "tel:111"]],
   },
   outChat: {
-    text: "I can’t help with that one, I’m afraid. I only know about NHS hearing aids. Is there anything about yours I can help with?",
+    text: "I can’t help with that one, I’m afraid. I only know about NHS hearing aids.",
+    ask: [["See what I can help with", "menu"]],
   },
 
-  // What happens after "That didn't help"
-  escalate: {
-    text: "I’m sorry that didn’t help. A person can take it from here.",
-    contact: "repair",
-    sources: ["trust"],
-  },
-  escalateFollowup: {
-    text: "I’m sorry that didn’t help. Please don’t struggle on alone. Ask audiology for an earlier follow-up, so they can change the settings.",
-    contact: "followup",
-    ask: [["Notes for your audiologist", "notes"]],
-    sources: ["trust", "nhsAids"],
-  },
-  hello: { text: "Hello! Choose a topic above, or type your question below." },
+  hello: { text: "Hello! What can I help you with? Choose one, or type your question.", ask: TOPICS },
   thanks: { text: "You’re welcome. I’m here if you need anything else." },
+  // "Did you mean" buttons are added when a topic is close. See nearest() in spelling.js.
   unknown: {
-    text: "I’m sorry, I don’t know that one. I can only help with NHS hearing aids. Try choosing a topic, or using different words. You can also speak to a person.",
-    contact: "general",
-    sources: ["trust"],
+    text: "I’m sorry, I don’t know that one. I can only help with NHS hearing aids.",
+    ask: [["See what I can help with", "menu"], ["Need a person?", "speak"]],
   },
 };
 
@@ -619,6 +719,8 @@ function tidy(question) {
     .replace(/\baids\b/g, "aid")
     .replace(/\s+/g, " ");
 }
+
+const LOW_MOOD = /\b(depress\w*|lonely|loneliness)\b|^(?!.*\b(aid|wear\w*|them)\b).*\b(anxious|anxiety)\b|\bfeel(ing)? (very |so |really |a bit )?(low|down|sad|hopeless|isolated|miserable|alone|cut off|left out)\b|\b(miserable|low mood|cut off from)\b/;
 
 // Safety check. Runs before anything else.
 function redFlag(q) {
@@ -652,8 +754,9 @@ function redFlag(q) {
   if (/\bsudden(ly)?\b/.test(s) && /\b(hear|hearing|deaf|deafness|ears?|loss)\b/.test(s)) return aboutAid ? "checkHearing" : "urgent";
   if (/\bhearing\b.*\bworse\b.*\b(days?|weeks?)\b/.test(s)) return aboutAid ? "checkHearing" : "urgent";
   if (/\b(overnight|woke up|(since|from) (yesterday|this morning|last night|today))\b/.test(s) && /\b(hearing|deaf)\b|\b(can't|cannot|couldn't) hear\b/.test(s)) return aboutAid ? "checkHearing" : "urgent";
+  if (LOW_MOOD.test(s)) return null;
   // Slow changes need a hearing test, not 111, so Hannah asks how fast it was.
-  if (/\bhearing\b.*\b(worse|worsening|deteriorat\w*|fading|gone|going|disappeared|dropped)\b|\b(gone|going) deaf\b|\bworse hearing\b/.test(s)) return "checkHearing";
+  if (/\bhearing\b.*\b(went|worse|worsening|deteriorat\w*|fading|gone|going|disappeared|dropped)\b|\b(gone|going) deaf\b|\bworse hearing\b|\bdeaf in (one|my|both|the)\b|\bears?\b.*\b(worse than|got worse|getting worse)\b/.test(s)) return "checkHearing";
   if (/\b(lost|losing|lose)\b.{0,16}\bhearing\b(?! (test|check|appointment))/.test(s)) return "checkHearing"; // not "lost my hearing aid"
   if (/\b(can't|cannot|can not) hear\b.*\b(today|yesterday|this morning|overnight)\b/.test(s)) return "checkHearing";
   return null;
@@ -667,14 +770,24 @@ const forFamily = (words) => new RegExp("^(?=.*" + FAMILY + ")(?=.*(" + words + 
 const POSTCODE = "\\b[a-z]{1,2}\\d[a-z\\d]? ?\\d[a-z]{2}\\b";
 const CHILD = "\\b(child|children|toddler|baby|newborn|kids?|son|daughter|grandson|granddaughter|grandchild)\\b";
 
+const PLACES = /\b(restaurants?|pubs?|caf[eé]s?|bars?|canteen|bingo|part(y|ies)|weddings?|crowds?|crowded|groups?|supermarkets?|gatherings?|meetings?|social club)\b|\b(family|big|christmas|sunday) (meals?|dinners?|lunch(es)?)\b|\b(dinner|lunch) table\b|\bnoisy (places?|rooms?|environments?|house|home|office)\b|\b(busy|crowded) (places?|rooms?|shops?|streets?)\b|\b(lots of|several|many|more than one|two) people\b|\beveryone('s| is)? (talks|talking|speaks|speaking)\b|\b(talk|talking|speak|speaking) at (once|the same time)\b|\bbackground (noise|sounds?|music|chatter)\b|\bover the noise\b/;
+const EVERYDAY = "kettle|\\btaps\\b|\\b(the|a|running|kitchen|bath) tap\\b|running water|water running|footsteps|cutlery|crockery|\\b(dishes|plates|pans|cups|spoons)\\b|\\b(news)?paper\\b|carrier bag|plastic bag|crisp packet|rustl|clatter|\\btraffic\\b|doors? (slam|bang|clos)|slamming|\\bclock\\b|ticking|\\bbirds?\\b|birdsong|\\bflush|\\bfridge\\b|hoover|vacuum|jangl|\\bkeys\\b|\\bwind\\b";
+const HARSH = "horrible|horrid|awful|terrible|dreadful|nasty|unbearable|unpleasant|harsh|sharp|shrill|strange|odd|weird|funny|robot\\w*|metallic|tinny|unnatural|artificial|wrong|irritat\\w*|annoying|overpowering|deafening|loud|distorted";
+
 const RULES = [
+  // The most natural thing to type when stuck.
+  ["menu", /^\W*(please |can you |could you |will you |i need |i want |i'd like |get |show |show me )*(the |some |a |your |my |any )*(help|helps|assistance|menu|start|begin|topics?|options?|list|home|main menu|start again|start over|go back|back|aid|nhs aid|hearing|hearing loss|question|info|information|advice|support)( me| please| needed| with (my |the |an? )?aid| menu| page| list| now)*\W*$|\bwhat can (i|you) (ask|do|help)\b|\bwhat (do|can) you (do|know|help)( me)?( with| about)?\W*$|\bwhat topics\b/],
+  ["ageLoss", /presb[yi]c[uo]sis|presbyacusis|\bage[\s-]related\b|\b(what is|what causes|why do i have|cause of|is there a cure for|will .*\b(cure|fix|restore)) (my |the )?hearing\b|\bcure\b.*\bhearing\b|\bhearing loss\b.*\bage\b/],
+  ["onoff", /^(?!.*\b(won't|doesn't|isn't|can't get|not|loop|bluetooth|tv|telly|phone|battery)\b).*\b(turn|switch|put) (it |them |my aid |the aid |aid )?(on|off)\b(?! and)/],
   // About Hannah, and topics she does not cover. These come before everyday words such as "buzzing" or "wax".
-  ["about", /\b(are|r) (you|u) (a |an )?(real|human|robot|bot|ai|person|computer|machine|chatgpt|nurse|doctor|audiologist)\b|\bchat ?gpt\b|\bartificial intelligence\b|\b(is|am i talking to) (this|it|she|hannah)? ?(a |an )?(real|human|robot|bot|ai|computer|machine|chatbot)\b|\b(use|using) ai\b|\bwho (are|made) you\b|\bwhat (can|do) you (do|know|help)( me)?( with)?[?.! ]*$|\bhow do you work[?.! ]*$|\bwhat can i ask\b/],
+  ["about", /\b(are|r) (you|u) (a |an )?(real|human|robot|bot|ai|person|computer|machine|chatgpt|nurse|doctor|audiologist)\b|\bchat ?gpt\b|\bartificial intelligence\b|\b(is|am i talking to) (this|it|she|hannah)? ?(a |an )?(real|human|robot|bot|ai|computer|machine|chatbot)\b|\b(use|using) ai\b|\bwho (are|made) you\b|\bhow do you work[?.! ]*$/],
   ["outTinnitus", /\btinn?[ie]t[iu]s\b|^(?!.*\b(phone|telephone|bell|doorbell)\b)(?!.*\baid\b.*\b(make|makes|making|is|keeps) (a |an )?(\w+ )?ringing)(?!.*\bno ringing\b).*\bringing\b|\b(buzz\w*|humm?\w*|hiss\w*|whoosh\w*|rushing|nois\w*|sounds?) in (my|the|both|one|her|his) (left |right |own )?(ears?|head)\b/],
   ["outImplant", /cochlear|\bimplants?\b|\bbaha\b|bone[\s-]?anchored|bone[\s-]?conduct/],
   ["outChild", new RegExp("^(?!.*\\bmy aid)(?=.*" + CHILD + "('s)?( \\w+)? (has|have|needs?|wears?|lost|is|got|hates?|won't|doesn't|can't|aid|hearing)\\b|.*\\bfor (a|my|our) (\\w+ )?" + CHILD + ").*\\b(aid|deaf|hearing|hear)\\b")],
-  ["outWax", /^(?!.*\b(aid|tubes?|domes?|mould|tip|filter|guards?)\b).*(\bear ?wax\b|\bears?\b.*\bfull of wax\b|\bwax (in|from|out of) (my|her|his|the) ears?\b|microsuction|syring|\b(clean|cleaning|unblock|wash) (out )?my ears?\b|\bblocked ears?\b|\bears? (is|are|feels?) (all |very |really )?blocked\b(?!.*\b(speak|talk)))/],
+  ["earwax", /\bear ?drops?\b|\bolive oil\b|\bbicarb|\bear ?candles?\b|microsuction|syring|irrigat|\bdrops?\b.*\bwax\b|\bwax\b.*\bdrops?\b/],
+  ["earwax", /^(?!.*\b(aid|tubes?|tubing|domes?|moulds?|tips?|filters?|guards?)\b).*(\bear ?wax\b|\bcotton (buds?|wool)\b|\bears?\b.*\b(full of|blocked with|clogged)\b.*\bwax\b|\bwax\b.*\b(in|from|out of|inside) (my|her|his|the|your|both) (left |right )?ears?\b|\bwax\b.*\b(gp|doctor|nurse|pharmacist|chemist|removal|build[\s-]?up)\b|\b(clean|cleaning|unblock|wash) (out )?my ears?\b|\bblocked ears?\b|\bears? (is|are|feels?) (all |very |really )?blocked\b(?!.*\b(speak|talk)))/],
   ["outTest", /\bhearing (test|tests|check|assessment|tested|checked)\b|\btest my hearing\b|\breassess|\bdo i need (a |an |some )?(new )?aid\b|\b(how|where) (do|can) (i|we|you) get (a |an |some |my )?(new |nhs |free )?aid\b(?!.*\bin\b)|\bneed (a |some )?new aid\b|\b(think|if) i need (a |an |some )?aid\b(?! \w)/],
+  ["followup", /\b(earlier|sooner|early|quicker|bring forward|brought forward)\b.*\b(appointment|follow[\s-]?up|review|visit|check[\s-]?up)\b|\b(appointment|follow[\s-]?up|review)\b.*\b(earlier|sooner|forward)\b|\b(can't|cannot|don't want to|do i have to) wait\b.*\b(appointment|follow[\s-]?up|review)\b|\b(adjust|change|alter|tweak|check)\w*\b.*\bsettings?\b|\bsettings?\b.*\b(adjust|chang|alter|wrong|right)\w*|\b(re-?tun|re-?programm?|fine[\s-]?tun)\w*|\b(aid|they|them|it) (adjusted|readjusted)\b/],
   ["appointment", /^(?!.*\brepair).*(\b(cancel|change|move|rearrange|reschedule|missed|miss|forgot|confirm)\b.*\bappointments?\b|\b(when|what time|where) is my\b.*\b(appointment|follow[\s-]?up)\b|\bmy (results|records|audiogram)\b)/],
 
   // Places. Local postcodes get the drop-ins.
@@ -684,7 +797,7 @@ const RULES = [
 
   ["carerWear", forFamily("\\b(won't|refus|hates?|(doesn't|don't|not|never|stopped|stop) (want to |like to |like )?(wear|use|using)|gave up|given up|giving up)")],
   ["talk", forFamily("\\b(talk|speak|communicat)\\w* (to|with) (my|a|an|the|him|her|them)\\b")],
-  ["talk", /\b(communicat\w*|(talk|speak)(ing)? (to|with) (someone|people|a person) (with|who))\b/],
+  ["talk", /\b(can|do|does)(n\'t|not)? (always |ever )?hear me\b|\bnever hears me\b|\b(communicat\w*|(talk|speak)(ing)? (to|with) (someone|people|a person) (with|who))\b/],
   ["carers", forFamily("\\b(put|putting|insert|inserting|get|getting)\\b(?!.*batter).*\\bin\\b")],
   ["wet", /\b(got|gets|getting|is|are|was) (all |very |really |soaking )?wet\b|\bsoaked\b|washing machine|\b(in|into) the (toilet|sink)\b/],
   ["water", /\bshower|\bbath|\bswim|\bpool\b|\brain(s|ed|ing)?\b|waterproof|hairspray|\bwash(ing)? (my )?hair\b/],
@@ -702,21 +815,25 @@ const RULES = [
   ["spares", /\bspares?\b|wax guards?/],
   ["lost", /\b(lost|misplaced|mislaid|missing|stolen|can't find|cannot find)\b/],
   ["broken", /\b(broken?|cracked|snapped|smashed|damaged|chewed|repair(s|ed|ing)?|fix(ed|ing)?|mend(ed|ing)?|post it|send it (back|off)|trod|stood on|dropped)\b/],
-  ["outMood", /\b(depress\w*|lonely|loneliness)\b|^(?!.*\b(aid|wear\w*|them)\b).*\b(anxious|anxiety)\b|\bfeel(ing)? (very |so |really |a bit )?(low|down|sad|hopeless|isolated)\b/],
+  ["outMood", LOW_MOOD],
   // Not wearing them comes first, so "too loud and I want to give up" is not treated as a volume problem.
   [
     "giveup",
-    /\b(giv(e|ing)|gave|given) (it |them )?up\b|\bstop(ped|ping)? (wearing|using)\b|\b(don't|not|never|hardly|rarely|can't) (want to |like to |like |bear to |stand )?(wear|wearing|worn|use|using)\b|\b(not|don't|doesn't|isn't|aren't|didn't) (really |actually )?help|\bno (help|point(?! in the)|use|better|different)\b|\bpointless\b|\bwaste of time\b|\bhate\b|\bwhat('?s| is) the point\b(?! of the)|\b(useless|rubbish|hopeless)\b|\bnot worth\b|\bin (the|a|my) drawer\b|\b(can't|not) get(ting)? on with\b|\bfed up\b|\b(not|can't be) bother(ed|ing)\b/,
+    /\b(giv(e|ing)|gave|given) (it |them )?up\b|\bstop(ped|ping)? (wearing|using)\b|\b(don't|not|never|hardly|rarely|can't) (want to |like to |like |bear to |stand )?(wear|wearing|worn|use|using)\b|\b(not|don't|doesn't|isn't|aren't|didn't) (really |actually )?help|\bno (help|point(?! in the)|use|better|different)\b|\bpointless\b|\bwaste of time\b|\bhate (them|it\b(?! when)|wearing|using|having|my aid|these|this (thing|aid)|the aid)\b|\bwhat('?s| is) the point\b(?! of the)|\b(useless|rubbish|hopeless)\b|\bnot worth\b|\bin (the|a|my) drawer\b|\b(can't|not) get(ting)? on with\b|\bfed up\b|\b(not|can't be) bother(ed|ing)\b/,
   ],
   ["outPrivate", /^(?!.*batter).*(\bprivate(ly)?\b|specsavers|amplifon|hidden hearing|\bboots\b.*\b(aid|hearing)\b|\baid\b.*\bboots\b|\b(buy|buying)\b.*\baid\b|\b(price|prices|cost|costs|how much|free)\b.*\baid\b|\baid\b.*\b(price|prices|cost|costs|free)\b)/],
   ["ownvoice", /\bchewing\b|\b(sound|sounds|voice|like)\b.*\b(under ?water|tunnel|hollow)\b|\b(blocked|bunged|plugged) up\b|\bhollow\b|\b(my|own|his|her) (own )?voice\b|\becho|\bbarrel\b|megaphone|\bboom(y|ing)?\b/],
-  ["tired", /\btired\b|\btiring\b|exhaust|worn out|wiped out|knackered|\bshattered\b|\bdrained\b|fatigue|headaches?\b.*\b(wear\w*|aid|them|noise)\b/],
+  ["headache", /^(?!.*\bno headache).*\b(headaches?|migraines?)\b.*\b(wear\w*|aid|them|noise|put)\b|\b(wear\w*|aid|them)\b.*\b(headaches?|migraines?)\b/],
+  ["tired", /\btired\b|\btiring\b|exhaust|worn out|wiped out|knackered|\bshattered\b|\bdrained\b|fatigue/],
   ["plan", /build[\s-]?up|\bplan\b/],
   ["notes", /\bnotes?\b|\bdiary\b|\bprepar(e|ing)\b|\bnotebook\b|\b(bring|take) to (my|the)\b|\bquestions? (to|should i|can i) ask\b|\bwhat (to|should i) ask\b/],
-  [
-    "sharp",
-    /\b(too|so|very|really) (loud|noisy)\b|\beverything\b.*\bloud|\bsharp\b|\bcrisp\b|\btinny\b|\bharsh\b|cutlery|\bdishes\b|\bpaper\b|\bbackground noise\b|\btoo much noise\b|\bmetallic\b|crockery|clatter|rustl|overwhelm|\bnoisy (places?|rooms?|caf|restaurant|pub)|\bsounds? (strange|odd|weird|robotic|funny)\b/,
-  ],
+  ["phonetv", /\b(phones?|telephone|telly|tv|television|radio)\b.*\b(can't|cannot|hard to|quiet|quieter|louder|loud enough|not clear|unclear)\b|\b(can't|cannot|hard to|struggle to) (hear|understand|follow|use)\b.*\b(phones?|telephone|telly|tv|television|radio)\b/],
+  // Asking for more volume is "no sound". Everything too loud or harsh is "sharp".
+  ["sound", /\b(not|isn't|aren't) (very |really |quite )?loud\b|\blouder\b|\bloud enough\b/],
+  ["noisy", new RegExp("^(?!.*\\bsupport groups?\\b).*(" + PLACES.source + ")")],
+  ["sharp", new RegExp(EVERYDAY)],
+  ["sharp", new RegExp("^(?!.*(whistl|squeal|buzz|crackl|hiss|humming|beep|\\bvoice\\b)).*(\\bsound(s|ed|ing)?\\b.*\\b(" + HARSH + ")\\b|\\b(" + HARSH + ")\\b.*\\bsounds?\\b|\\bsounds? (like|all|so|too|very|really) )")],
+  ["sharp", /\b(too|so|very|really) (loud|noisy|sharp|much noise)\b|\beverything\b.*\b(loud|noisy|louder)\b|\bloud\b|\bnoisy\b|\bsharp\b|\bcrisp\b|\btinny\b|\bharsh\b|\bmetallic\b|overwhelm|\bdeafening\b|\bpiercing\b/],
   ["adjust", /\bget(ting)? used\b|\badjust|\bfirst (few )?(days?|weeks?)\b|\bnew to\b|\b(got|given|have|had) (my |some |a )?(new|first) aid\b|\bwhere (do|should) i (start|begin)\b|\bsettle\b|acclimati[sz]e/],
   [
     "speak",
@@ -724,20 +841,25 @@ const RULES = [
   ],
   ["bluetooth", /bluetooth|\bpair(ing)?\b(?! of)|\bconnect|\bstream|\bapp\b/],
   ["whistling", /whistl|squeal|feedback|screech|squeak|howl|high[\s-]pitched|shrill/],
-  ["sound", /\bnothing (is )?coming (out|through)\b|\bcut(s|ting)? out\b|intermittent|distort|\bsilent\b/],
-  ["noise", /\bnoises?\b|buzz|crackl|rushing|whoosh|humming|hissing|\baid\b.*\bringing\b/],
+  ["sound", /\bnothing (is )?coming (out|through)\b|\bcom(es?|ing) and go(es|ing)?\b|\bon and off\b|\bcut(s|ting)? out\b|intermittent|distort|\bsilent\b/],
+  ["buzzing", /\bbuzz|\bhumm|\brushing\b|\bwhoosh|\bhiss/],
+  ["crackling", /crackl|\bcrackle|\bstatic\b/],
+  ["noise", /\bnoises?\b|\baid\b.*\bringing\b/],
   ["charging", /\bcharg(e|er|ing)\b(?! (for|me|you|us)\b)|recharg/],
   ["battery", /batter/],
   ["carers", forFamily("\\b(look(s|ing)? after|cares? for|caring for)\\b")],
+  ["waxWhere", /^(?!.*\b(aid|tubes?|tubing|domes?|moulds?|tips?|filters?|dirty)\b).*\bwax\b/],
   ["cleaning", /\blook(ing)? after (my|the|them|it|aid)\b|\bclean|\bwax|earwax|\bwash|\bsmell|\bdirty\b|\btub(es?|ing)\b|\bdomes?\b/],
   ["sore", /\bsore\b|\bitch|\brub(s|bing)?\b/],
   ["fit", /\bfit(s|ting)?\b|comfort|\bloose\b|(fall|falls|fell|falling|slips?|slipping|comes|coming) out|\b(put|putting|get|insert)\b.*\bin\b|\bwhich way\b|\bleft (or|and|from) right\b/],
   ["phonetv", /\bphones?\b|telephone|\bmobile\b|\btv\b|telly|television|\bradio\b|\bloop\b|telecoil|(^|\s)t[\s-](setting|switch|programme)\b/],
   ["carers", /\bcarers?\b|\bcare home\b|\bcaring for\b|\bsomeone else\b|\bhelping someone\b/],
-  ["sound", /\bsounds?\b|volume|\bloud|\bquiet|\blow\b|not work|stopped|(isn't|doesn't|won't|aren't) (work|turn|switch)|\bdead\b|(can't|cannot|hard to) hear|turn (it |them )?(up|down)|\bmuffled\b/],
+  // "Sound" alone is not enough to mean no sound. Hannah asks instead.
+  ["sound", /\bno (sound|volume)\b|\baid\b.*\bworse\b|\bvolume\b|\b(sound|it|they|aid)\b.*\b(quiet|low|lower|faint|weak|gone|went|muffled|dull)\b|\b(increase|raise|boost|turn) (up )?(the )?sound\b|\bsound\b.*\b(up|down|higher|increase|stopped)\b|\b(too|very|so|really|gone|went|a bit) quiet\b|\bmuffled\b|\bfaint\b|\bdead\b|\b(can't|cannot|couldn't|don't|not) hear(ing)? (anything|any|a thing|nothing|with (it|them|my|the|one)|through)\b|\bhear nothing\b|\bnot work|\bstopped\b|\bnot (turning|switching) on\b|(isn't|doesn't|won't|aren't|not) (work|turn|switch)|\bturn (it |them |my aid |the aid )?(up|down|on|off)\b|\bswitch (it |them |my aid |the aid )?(on|off)\b/],
+  ["cantHear", /\b(can't|cannot|couldn't|can not|not|don't|hard to|difficult to|struggl\w* to|trouble|difficulty) (always |really |quite )?(hear|hearing|understand|follow|make out|catch)\b|\bmishear|\bmumbl|\b(slurred|muddled|muddy|unclear|not clear|garbled|jumbled|fuzzy)\b|\bmissing (words|what)|\bkeep (saying|asking) (what|pardon)\b|\bhear (better|properly|clearly|more)\b/],
   ["outMedical", /\b(blood pressure|diabet\w*|medicines?|medication|tablets|pills|antibiotics?|paracetamol|ibuprofen|headaches?|migraines?|stroke|flu|covid|(have|got|with) a cold|cough\w*|throat|knees?|hips?|arthritis|eyes?|eyesight|cataracts?|heart|cancer|dentist|teeth|toothache|rash|insomnia|prescriptions?|vaccines?|jabs?|doctor|gp)\b/],
   ["outChat", /^(?!.*\b(aid|hear|hearing|listen\w*|wear\w*|them)\b).*\b(weather|jokes?|news|football|cricket|recipes?|cook|lottery|politics|prime minister|president|capital of|what (time|day|date) is it|what's the (time|date)|sing|song|story|poem|quiz|love you|marry|horoscope|shopping|bank|computer|internet|wifi|email password)\b/],
-  ["hello", /^(hi|hello|hey|good (morning|afternoon|evening))\b/],
+  ["hello", /^\W*(hi|hiya|hello|hey|good (morning|afternoon|evening))\b/],
   ["carers", forFamily("\\b(help|his|hers?|him|their|theirs)\\b")],
   ["thanks", /\bthank(s| you)\b|\bcheers\b|\b(good)?bye\b|\bthat's all\b/],
 ];
@@ -749,3 +871,49 @@ function findAnswer(question) {
   const rule = RULES.find(([, pattern]) => pattern.test(q));
   return rule ? rule[0] : "unknown";
 }
+
+// ---------- Nearest topics ----------
+// If no rule matches, Hannah offers the two topics that share the most words with the question.
+const NEAREST = {
+  sound: ["No sound or low volume", "sound sounds hear quiet quieter volume faint muffled dull weak working work switch power button blocked nothing silent control"],
+  sharp: ["Sounds are sharp or loud", "sound sounds loud harsh sharp tinny echo everyday kitchen water kettle music singing horrible unpleasant ears brain"],
+  noisy: ["Hearing in noisy places", "hear people talking conversation conversations restaurant crowd group party meeting friends family busy noise noisy background shop understand follow speech words church"],
+  adjust: ["Getting used to them", "new first started strange used normal expect long weeks days months practice difficult worried nervous embarrassed embarrassing silly daft old shy coping settle confidence"],
+  whistling: ["Whistling or feedback", "whistling whistle squeal squeak feedback screech pitched singing noise noises hat hug pillow"],
+  battery: ["Batteries", "battery batteries power flat charge replace pack sticker drawer door small life size packet"],
+  cleaning: ["Cleaning & tubing", "clean cleaning dirty wash wipe tube tubing tubes brush wire yellow hard stiff smell water damp cloth bacteria"],
+  fit: ["Fit & comfort", "fit fitting insert ear loose tight falls fiddly fingers hook behind wear left right comfortable uncomfortable position stay moves slips slip slipping rubs hurts mirror"],
+  phonetv: ["Phone & TV", "phone telephone mobile call calls television programme programmes radio film cinema theatre loop headphones music video subtitles"],
+  lostbroken: ["Lost or broken", "lost broken broke replace replacement damaged find missing dropped fault faulty insurance repair fixed bent split snapped"],
+  speak: ["Speak to someone", "person someone appointment hospital clinic phone number address email contact audiologist complaint complain open opening hours travel visit nurse staff form"],
+  earwax: ["Wax in my ears", "wax ear ears blocked drops oil canal"],
+  daily: ["Daily life: showers, sleep, glasses", "shower bath swim sleep bed night glasses mask hair hairdresser hat helmet scarf cooking gardening drive driving walking makeup shave outside weather cold hot sun"],
+  carers: ["Helping someone else", "mother father husband wife parent carer home relative resident dementia help helping"],
+};
+
+// ---------- Second problems ----------
+// What Hannah calls each one, and its group, so "battery" and "drain" count as one problem.
+const ALSO = {
+  whistling: ["whistling"],
+  battery: ["the battery", "battery"],
+  drain: ["the battery", "battery"],
+  beep: ["the battery", "battery"],
+  sound: ["low or no sound", "sound"],
+  cantHear: ["trouble hearing", "sound"],
+  sharp: ["loud or harsh sounds"],
+  noisy: ["noisy places"],
+  tired: ["feeling tired"],
+  ownvoice: ["your own voice"],
+  giveup: ["wanting to give up"],
+  buzzing: ["buzzing"],
+  crackling: ["crackling"],
+  phonetv: ["the phone or TV", "phonetv"],
+  bluetooth: ["the phone or TV", "phonetv"],
+  sore: ["a sore ear", "fit"],
+  fit: ["the fit", "fit"],
+  cleaning: ["cleaning", "cleaning"],
+  dome: ["the dome", "cleaning"],
+  earwax: ["earwax"],
+  lost: ["a lost hearing aid"],
+  broken: ["a repair"],
+};

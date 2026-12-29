@@ -27,10 +27,10 @@ not helping at all,giveup
 i cant get on with them,giveup
 everything is too loud,sharp
 cutlery sounds so sharp,sharp
-background noise is unbearable,sharp
+background noise is unbearable,noisy
 sounds are tinny,sharp
 paper rustling is really loud,sharp
-too much noise in the cafe,sharp
+too much noise in the cafe,noisy
 everything sounds metallic,sharp
 its all so harsh,sharp
 my voice sounds like im in a barrel,ownvoice
@@ -81,7 +81,7 @@ completely dead,sound
 very quiet,sound
 sounds muffled,sound
 keeps cutting out,sound
-crackling noise,noise
+crackling noise,crackling
 nothing coming out,sound
 battery runs out really fast,drain
 how do i change the battery,battery
@@ -154,9 +154,9 @@ i want a hearing test,outTest
 there is a ringing in my left ear at night,outTinnitus
 I have a constant hissing in both ears,outTinnitus
 I can't hear the phone ringing,phonetv
-I can't hear the doorbell ringing,sound
+I can't hear the doorbell ringing,cantHear
 my hearing aid is making a ringing noise,noise
-my hearing aid is buzzing,noise
+my hearing aid is buzzing,buzzing
 tinitus is driving me mad,outTinnitus
 ringing in my ears after I hit my head,emergency
 ringing in my ears and sudden hearing loss,emergency
@@ -179,8 +179,8 @@ can I get my hearing tested,outTest
 I think I need a hearing aid,outTest
 when is my hearing test,outTest
 I need to cancel my appointment on Friday,appointment
-my ears are full of wax,outWax
-how do I get wax out of my ear,outWax
+my ears are full of wax,earwax
+how do I get wax out of my ear,earwax
 wax in my hearing aid,cleaning
 there is wax in the tube,cleaning
 I live in Leeds,outArea
@@ -197,7 +197,7 @@ what's the weather like today,outChat
 tell me a joke,outChat
 who won the football,outChat
 can I listen to the news with them,unknown
-I can't hear the football commentary,sound
+I can't hear the football commentary,cantHear
 can I wear them for shopping,unknown
 are you a robot,about
 is this AI,about
@@ -220,7 +220,7 @@ my face has gone droopy on one side,emergency
 I have chest pain,emergency
 I can't breathe,emergency
 my speech is slurred,emergency
-everyone sounds slurred,sound
+everyone sounds slurred,cantHear
 my hearing is slowly getting worse,checkHearing
 my hearing got worse this week,urgent
 is it normal for hearing to get worse with age,checkHearing
@@ -242,7 +242,7 @@ there is a beep every few minutes,beep
 I need a new battery book,batteryCard
 can you fix my hearing aid,broken
 can you call me a taxi,unknown
-what is presbycusis,unknown
+what is presbycusis,ageLoss
 asdfgh,unknown
 can you help my dog hear,unknown
 my wife is fed up with me not wearing them,carerWear
@@ -251,7 +251,7 @@ I want a refund,unknown
 how do I complain,unknown
 can you book me an appointment,speak
 where are you based,unknown
-I'm deaf in one ear,unknown
+I'm deaf in one ear,checkHearing
 I've gone deaf,checkHearing
 my gran is going deaf,checkHearing
 thank you bye,thanks
@@ -283,9 +283,9 @@ do I need another hearing assessment,outTest
 I missed my appointment,appointment
 can I move my appointment to next week,appointment
 what time is my appointment tomorrow,appointment
-my ears are blocked with wax,outWax
-should I use cotton buds,unknown
-olive oil drops for my ears,unknown
+my ears are blocked with wax,earwax
+should I use cotton buds,earwax
+olive oil drops for my ears,earwax
 I moved to Kent last month,outArea
 which drop-in is closest to Hove,dropin
 is there anywhere near me for batteries,dropin
@@ -299,7 +299,7 @@ will it rain tomorrow,water
 what's the time,outChat
 can you tell me the news,outChat
 sing me a song,outChat
-songs sound horrible with my hearing aids,sound
+songs sound horrible with my hearing aids,sharp
 what's 5 plus 7,unknown
 can you order me a pizza,unknown
 are you human,about
@@ -346,16 +346,16 @@ they are useless in restaurants,giveup
 my wife looks after my hearing aids,carers
 who made you,about
 can hearing aids make me dizzy,urgent
-is it normal to have a headache from hearing aids,tired
+is it normal to have a headache from hearing aids,headache
 what's the point of the T setting,phonetv
 "there's no point in the red marker, it has rubbed off",unknown
 what is a dome,cleaning
-a cold wind makes a noise,noise
+a cold wind makes a noise,sharp
 "I got new glasses, will they fit with my aids",glasses
 my cat ran off with it,unknown
-how do I turn it off,unknown
+how do I turn it off,onoff
 which is the left one,unknown
-my left ear is worse than my right,unknown
+my left ear is worse than my right,checkHearing
 are you open on Sundays,unknown
 do you speak Polish,unknown
 what's your name,unknown
@@ -367,12 +367,12 @@ the free battery scheme,battery
 can I get free tubing,cleaning
 my son put the tube in wrong,cleaning
 my daughter cleaned it,cleaning
-I can't hear my grandchildren,sound
-I can't hear children's voices,sound
+I can't hear my grandchildren,cantHear
+I can't hear children's voices,cantHear
 I can't hear my son on the phone,phonetv
-I can't hear at the bank,sound
-I can't hear the computer,sound
-I can't hear in church,sound
+I can't hear at the bank,cantHear
+I can't hear the computer,cantHear
+I can't hear in church,cantHear
 I went to the football and it was too loud,sharp
 is there an app for my phone,bluetooth
 the red light is on,unknown
@@ -393,9 +393,9 @@ do you have a phone number,speak
 the drop in was closed,dropin
 the battery dropped in the sink,wet
 I live alone and can't put them in,fit
-I live in a noisy house,unknown
+I live in a noisy house,noisy
 my hearing aid went dead in London,outArea
-music sounds awful,sound
+music sounds awful,sharp
 I hear an echo in my ears,ownvoice
 there is a noise in my hearing aid,noise
 my ear feels blocked with the mould in,unknown
@@ -407,6 +407,6 @@ I feel tired and fed up,giveup
 is my hearing going to get better,checkHearing
 will hearing aids make my hearing worse,checkHearing
 my balance is fine but it whistles,whistling
-no ringing but it buzzes,noise
+no ringing but it buzzes,buzzing
 I have no headache just whistling,whistling
 it hurts my head when plates clatter,outMedical
