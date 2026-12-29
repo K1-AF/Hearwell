@@ -164,7 +164,7 @@ would I be better with an implant,outImplant
 I have a cochlear implant and it stopped,outImplant
 my daughter is 4 and needs hearing aids,outChild
 my daughter helps me put my hearing aid in,fit
-my son says the TV is too loud,sharp
+my son says the TV is too loud,phonetv
 my son says I should give up,giveup
 my grandson broke my hearing aid,broken
 my granddaughter swallowed a battery,swallowed
@@ -248,9 +248,9 @@ can you help my dog hear,unknown
 my wife is fed up with me not wearing them,carerWear
 the sound keeps coming and going,sound
 I want a refund,unknown
-how do I complain,unknown
+how do I complain,speak
 can you book me an appointment,speak
-where are you based,unknown
+where are you based,speak
 I'm deaf in one ear,checkHearing
 I've gone deaf,checkHearing
 my gran is going deaf,checkHearing
@@ -274,7 +274,7 @@ my 7 year old grandson won't keep his hearing aids in,outChild
 hearing aids for a baby,outChild
 my son is 45 and needs help with his hearing aids,outChild
 my daughter thinks I should stop using them,giveup
-what's the best brand of hearing aid,unknown
+what's the best brand of hearing aid,outPrivate
 are private ones better than NHS,outPrivate
 what do hearing aids cost,outPrivate
 is there a charge for new tubes,cleaning
@@ -333,7 +333,7 @@ it falls out when I wear my glasses,glasses
 when I wear them my voice booms,ownvoice
 do I need to wear them at home on my own,wearTime
 should they be in from morning till bedtime,unknown
-can I take them on a plane,unknown
+can I take them on a plane,travel
 flying to Spain next week,travel
 it makes a beep then goes off,beep
 where do I get my battery card stamped,batteryCard
@@ -348,15 +348,15 @@ who made you,about
 can hearing aids make me dizzy,urgent
 is it normal to have a headache from hearing aids,headache
 what's the point of the T setting,phonetv
-"there's no point in the red marker, it has rubbed off",unknown
+"there's no point in the red marker, it has rubbed off",fit
 what is a dome,cleaning
 a cold wind makes a noise,sharp
 "I got new glasses, will they fit with my aids",glasses
 my cat ran off with it,unknown
 how do I turn it off,onoff
-which is the left one,unknown
+which is the left one,fit
 my left ear is worse than my right,checkHearing
-are you open on Sundays,unknown
+are you open on Sundays,speak
 do you speak Polish,unknown
 what's your name,unknown
 can I use someone else's hearing aid,carers
@@ -376,7 +376,7 @@ I can't hear in church,cantHear
 I went to the football and it was too loud,sharp
 is there an app for my phone,bluetooth
 the red light is on,unknown
-where does the red one go,unknown
+where does the red one go,fit
 my hands are sore from changing batteries,battery
 my fingers hurt when I change the battery,checkPain
 I have arthritis and can't change the battery,battery
@@ -385,7 +385,7 @@ my doctor said I need my tubes changed,cleaning
 the nurse said my hearing aid is broken,broken
 I have a private hearing aid that whistles,outPrivate
 my hearing aid cost a lot and it is broken,broken
-I'm worried I will lose them,unknown
+I'm worried I will lose them,lost
 can I get a spare hearing aid,spares
 how do I know which is left and right,fit
 who do I call about batteries,battery
@@ -410,3 +410,76 @@ my balance is fine but it whistles,whistling
 no ringing but it buzzes,buzzing
 I have no headache just whistling,whistling
 it hurts my head when plates clatter,outMedical
+wax stuck in my ear,earwax
+I left my dome in the bathroom,cleaning
+which one goes in the left ear,fit
+the tip is still in my left ear,domeStuck
+my ear is still blocked,earwax
+my new hearing aids keep whistling,whistling
+I've just got new hearing aids and they keep falling out,fit
+I just got my hearing aids and can't hear the tv,phonetv
+my husband died and I have his hearing aids,carers
+the battery keeps falling out,battery
+I got caught in the rain,wet
+can I wear them in the bath,water
+she can't hear me,talk
+people can't hear me,cantHear
+my dog ate my hearing aid,broken
+my dog ate a battery,swallowed
+are hearing aids worth it,giveup
+which hearing aid is for the left ear,fit
+what is the best way to clean a hearing aid,cleaning
+my problem is the tube has gone yellow,cleaning
+trouble with my hearing aids,menu
+I'm having difficulty putting my aids in,fit
+how do I take them out,fit
+I need a hearing aid battery,battery
+she needs hearing aids,outTest
+I can't stand the noise,noise
+I can't bear the noise in pubs,noisy
+my ear is irritated and has discharge,urgent
+the background noise is driving me mad,noisy
+it won't stay in my ear,fit
+I feel a pain in my ear,urgent
+I feel dizzy when I put them in,urgent
+my nan has dementia and takes them out,carers
+can my husband come to my appointment with me,speak
+advice on hearing aids,menu
+work out how to use the volume button,sound
+I'm losing my hearing,checkHearing
+I lose my balance when I wear it,urgent
+how long is the adjustment period,adjust
+can they adjust my hearing aid,followup
+I hear my heartbeat in my ear,outTinnitus
+the phone is buzzing,buzzing
+people say I have the telly too loud,phonetv
+how do I tighten the tube,cleaning
+what does the blue dot mean,fit
+reaction to antibiotics,outMedical
+one ear is not hearing anything,sound
+only one is working,sound
+I can't hear the words on the telly,phonetv
+it doesn't fit in the box,fit
+how long will it take to get a repair,broken
+how long does an appointment take,speak
+how long will the battery take to charge,charging
+people living with dementia and deafness,talk
+I don't like the noise,noise
+I don't like them,giveup
+I'm sick of these things,giveup
+I am tired of the whistling,whistling
+keep the battery in your ear,battery
+my ear is backing up with wax,waxWhere
+I have big ears,fit
+the drawer won't stay in,fit
+it's gone flat,battery
+my voice has gone flat,ownvoice
+I get headaches and my face is numb,emergency
+someone deaf is coming to visit,talk
+is it normal for my ear to bleed,urgent
+is it normal to feel dizzy,urgent
+is that normal,adjust
+"the batteries are smaller, which way do they go in",battery
+I don't like it when it whistles,whistling
+my husband is in denial about his hearing,carerWear
+we had enough of them for two weeks,giveup

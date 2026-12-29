@@ -143,7 +143,7 @@ const CASES = [
   ["my mum's hearing aid is whistling", "whistling"],
   ["my dad lost his hearing aid", "lost"],
   ["my mum has ear pain", "urgent"],
-  ["my wife says the TV is too loud", "sharp"],
+  ["my wife says the TV is too loud", "phonetv"],
 ];
 
 // More wordings, in a file that also opens in Excel. Add a line to test a new question.

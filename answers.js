@@ -717,6 +717,7 @@ function tidy(question) {
     .replace(/[’‘]/g, "'")
     .replace(/\bhearing[\s-]*aids?\b/g, "aid")
     .replace(/\baids\b/g, "aid")
+    .replace(/\b(ear[\s-]?)?mou?ld(s?)\b/g, "mould$2")
     .replace(/\s+/g, " ");
 }
 
@@ -734,7 +735,9 @@ function redFlag(q) {
 
   // Something stuck in the ear comes before pain, because the advice is specific.
   if (/\b(can't|cannot|couldn't) (get|pull|take) (the |my )?(dome|tip)\b.*\bout\b|\b(can't|cannot|couldn't) get it out of (my|her|his|their) ear\b/.test(q)) return "domeStuck";
-  if (/\b(stuck|stayed|left|still|lost|(come|came|fell|fallen|broke|broken) (off|away))\b.*\b(in|inside) (my|the|his|her|their) ear(?! ?mould)/.test(q) && /dome|\btip\b|\bbit\b|piece|part|rubber|tube|filter|guard|stuck/.test(q)) return "domeStuck";
+  const inEar = /\b(stuck|lodged|jammed|trapped|stayed|still|lost|(is|was|been|got|dome|tip|bit|piece|part) left|(come|came|fell|fallen|broke|broken) (off|away))\b.*\b(in|inside|down) ((my|the|his|her|their|your|one|a) )?(left |right )?ears?( canals?)?\b(?! ?mould)/;
+  const wax = /\bwax\b/.test(q) && !/guard|filter|dome|\btip\b/.test(q);
+  if (inEar.test(q) && !wax && /domes?\b|\btips?\b|\bbit\b|piece|part|rubber|tube|filter|guard|stuck|lodged|jammed|trapped/.test(q)) return "domeStuck";
 
   // Ignore symptoms the person says they do not have, such as "no pain".
   const s = q.replace(/\b(no|not|without|isn't|doesn't|don't have|never)( any| have| really)?( ear)? (pain|painful|hurt|hurts|hurting|bleeding|discharge|dizzy|dizziness)\b/g, "");
@@ -744,11 +747,11 @@ function redFlag(q) {
   const elsewhere = /\b(back|knees?|hips?|legs?|foot|feet|arms?|hands?|wrists?|fingers?|shoulders?|neck|stomach|tummy|tooth|teeth|throat|nose|eyes?|head)\b/.test(s) && !/\bears?\b/.test(s) && !aboutAid;
   if (elsewhere && /\b(pain|pains|painful|hurts?|hurting|sore|aches?|aching|itchy|swollen)\b/.test(s)) return "outMedical";
 
-  if (/\b(bleed|bleeding|bleeds|blood(?! (pressure|tests?|sugar|thinn))|pus|dizzy|dizziness|vertigo)\b/.test(s)) return "urgent";
-  if (/\b(spinning|giddy|light[\s-]?headed)\b|\b(lost|losing|loss of|off) (my )?balance\b/.test(s)) return "urgent";
+  if (/\b(bleed|bleeding|bleeds|blood(?! (pressure|tests?|sugar|thinn))|pus|dizzy|dizziness|vertigo|vestibular)\b/.test(s)) return "urgent";
+  if (/\b(spinning|giddy|light[\s-]?headed)\b|\b(lost|losing|loses?|loss of|off|poor|bad|no) (my |her |his )?balance\b|\bunsteady\b/.test(s)) return "urgent";
   if (/\bears?\b.*\b(leak\w*|ooz\w*|weeping|swollen|infect\w*)\b|\b(infected|swollen) ears?\b|\bfluid (from|coming|in)\b.*\bears?\b/.test(s) && !/batter|tube|mould/.test(s)) return "urgent";
   if (/\bears?\b.*\bsmell\w*|\bsmelly ears?\b/.test(s) && !/aid|mould|dome|tube/.test(s)) return "urgent";
-  if (/\b(stuff|liquid|fluid|water|gunk|goo)\b.*\b(out of|from) (my|her|his|the) (left |right )?ears?\b(?! ?mould)|\bears?\b.*\bthrobb|\bthrobbing\b.*\bears?\b/.test(s)) return "urgent";
+  if (/\b(stuff|liquid|fluid|water|gunk|goo)\b.*\b(out of|from) (my|her|his|the) (left |right )?ears?\b(?! ?mould)|\bears?\b.*\bthrobb|\bthrobbing\b.*\bears?\b/.test(s) && !/\b(keep|stop|get|getting)\b.*\bwater\b/.test(s)) return "urgent";
   if (/\bdischarge\b/.test(s) && !/batter/.test(s)) return "urgent";
   if (/\b(pain|pains|painful|hurt|hurts|hurting|earache|ear ache)\b/.test(s)) return aboutAid ? "checkPain" : "urgent";
   if (/\bsudden(ly)?\b/.test(s) && /\b(hear|hearing|deaf|deafness|ears?|loss)\b/.test(s)) return aboutAid ? "checkHearing" : "urgent";
@@ -763,31 +766,31 @@ function redFlag(q) {
 }
 
 // Someone asking for another person, such as "my mum" with "her" or "help".
-const FAMILY = "\\b(mums?|mam|mom|mother|dad|father|parents?|husband|wife|partner|nan|nana|gran|granny|grandma|grandad|grandpa|grandmother|grandfather|aunt|uncle|friend|neighbour|sister|brother|relative|resident)s?\\b";
+const FAMILY = "\\b(mums?|mam|mom|mother|dad|father|parents?|husband|wife|partner|nan|nana|gran|granny|grandma|grandad|grandpa|grandmother|grandfather|aunt|uncle|friend|neighbour|sister|brother|boyfriend|girlfriend|hubby|other half|relative|resident)s?\\b";
 const forFamily = (words) => new RegExp("^(?=.*" + FAMILY + ")(?=.*(" + words + "))");
 
 // The first match wins, so the order matters.
 const POSTCODE = "\\b[a-z]{1,2}\\d[a-z\\d]? ?\\d[a-z]{2}\\b";
 const CHILD = "\\b(child|children|toddler|baby|newborn|kids?|son|daughter|grandson|granddaughter|grandchild)\\b";
 
-const PLACES = /\b(restaurants?|pubs?|caf[eé]s?|bars?|canteen|bingo|part(y|ies)|weddings?|crowds?|crowded|groups?|supermarkets?|gatherings?|meetings?|social club)\b|\b(family|big|christmas|sunday) (meals?|dinners?|lunch(es)?)\b|\b(dinner|lunch) table\b|\bnoisy (places?|rooms?|environments?|house|home|office)\b|\b(busy|crowded) (places?|rooms?|shops?|streets?)\b|\b(lots of|several|many|more than one|two) people\b|\beveryone('s| is)? (talks|talking|speaks|speaking)\b|\b(talk|talking|speak|speaking) at (once|the same time)\b|\bbackground (noise|sounds?|music|chatter)\b|\bover the noise\b/;
+const PLACES = /\b(restaurants?|pubs?|caf[eé]s?|bars?|canteen|bingo|part(y|ies)|weddings?|crowds?|crowded|groups?|supermarkets?|gatherings?|meetings?|social club)\b|\b(family|big|christmas|sunday) (meals?|dinners?|lunch(es)?)\b|\b(dinner|lunch) table\b|\b(noisy|loud|busy|crowded) (places?|areas?|rooms?|environments?|surroundings|situations?|shops?|streets?|house|home|office|kitchen)\b|\bsocial (situations?|events?|occasions?)\b|\b(lots of|several|many|more than one|two) people\b|\beveryone('s| is)? (talks|talking|speaks|speaking)\b|\b(talk|talking|speak|speaking) at (once|the same time)\b|\bbackground (noise|sounds?|music|chatter)\b|\bover the noise\b/;
 const EVERYDAY = "kettle|\\btaps\\b|\\b(the|a|running|kitchen|bath) tap\\b|running water|water running|footsteps|cutlery|crockery|\\b(dishes|plates|pans|cups|spoons)\\b|\\b(news)?paper\\b|carrier bag|plastic bag|crisp packet|rustl|clatter|\\btraffic\\b|doors? (slam|bang|clos)|slamming|\\bclock\\b|ticking|\\bbirds?\\b|birdsong|\\bflush|\\bfridge\\b|hoover|vacuum|jangl|\\bkeys\\b|\\bwind\\b";
 const HARSH = "horrible|horrid|awful|terrible|dreadful|nasty|unbearable|unpleasant|harsh|sharp|shrill|strange|odd|weird|funny|robot\\w*|metallic|tinny|unnatural|artificial|wrong|irritat\\w*|annoying|overpowering|deafening|loud|distorted";
 
 const RULES = [
   // The most natural thing to type when stuck.
-  ["menu", /^\W*(please |can you |could you |will you |i need |i want |i'd like |get |show |show me )*(the |some |a |your |my |any )*(help|helps|assistance|menu|start|begin|topics?|options?|list|home|main menu|start again|start over|go back|back|aid|nhs aid|hearing|hearing loss|question|info|information|advice|support)( me| please| needed| with (my |the |an? )?aid| menu| page| list| now)*\W*$|\bwhat can (i|you) (ask|do|help)\b|\bwhat (do|can) you (do|know|help)( me)?( with| about)?\W*$|\bwhat topics\b/],
+  ["menu", /^\W*(please |can you |could you |will you |i need |i want |i'd like |get |show |show me )*(the |some |a |your |my |any )*(help|helps|assistance|menu|start|begin|topics?|options?|list|home|main menu|start again|start over|go back|back|aid|nhs aid|hearing|hearing loss|question|info|information|advice|support)( me| please| needed| with (my |the |an? )?aid| menu| page| list| now)*\W*$|^\W*what can i (ask|do)( here| you)?( about)?\W*$|\bwhat can you (do|help)\b|\bwhat (do|can) you (do|know|help)( me)?( with| about)?\W*$|\bwhat topics\b/],
   ["ageLoss", /presb[yi]c[uo]sis|presbyacusis|\bage[\s-]related\b|\b(what is|what causes|why do i have|cause of|is there a cure for|will .*\b(cure|fix|restore)) (my |the )?hearing\b|\bcure\b.*\bhearing\b|\bhearing loss\b.*\bage\b/],
-  ["onoff", /^(?!.*\b(won't|doesn't|isn't|can't get|not|loop|bluetooth|tv|telly|phone|battery)\b).*\b(turn|switch|put) (it |them |my aid |the aid |aid )?(on|off)\b(?! and)/],
+  ["onoff", /^(?!.*\b(won't|doesn't|isn't|can't get|not|loop|bluetooth|tv|telly|phone|battery)\b).*\b(turn|switch) (it |them |my aid |the aid |aid )?(on|off)\b(?! and)/],
   // About Hannah, and topics she does not cover. These come before everyday words such as "buzzing" or "wax".
   ["about", /\b(are|r) (you|u) (a |an )?(real|human|robot|bot|ai|person|computer|machine|chatgpt|nurse|doctor|audiologist)\b|\bchat ?gpt\b|\bartificial intelligence\b|\b(is|am i talking to) (this|it|she|hannah)? ?(a |an )?(real|human|robot|bot|ai|computer|machine|chatbot)\b|\b(use|using) ai\b|\bwho (are|made) you\b|\bhow do you work[?.! ]*$/],
-  ["outTinnitus", /\btinn?[ie]t[iu]s\b|^(?!.*\b(phone|telephone|bell|doorbell)\b)(?!.*\baid\b.*\b(make|makes|making|is|keeps) (a |an )?(\w+ )?ringing)(?!.*\bno ringing\b).*\bringing\b|\b(buzz\w*|humm?\w*|hiss\w*|whoosh\w*|rushing|nois\w*|sounds?) in (my|the|both|one|her|his) (left |right |own )?(ears?|head)\b/],
+  ["outTinnitus", /\b(heart ?beat|pulse|pulsing|pulsating|thumping)\b.*\b(ears?|head)\b|\btinn?[ie]t[iu]s\b|^(?!.*\b(phone|telephone|bell|doorbell)\b)(?!.*\baid\b.*\b(make|makes|making|is|keeps) (a |an )?(\w+ )?ringing)(?!.*\bno ringing\b).*\bringing\b|\b(buzz\w*|humm?\w*|hiss\w*|whoosh\w*|rushing|nois\w*|sounds?) in (my|the|both|one|her|his) (left |right |own )?(ears?|head)\b/],
   ["outImplant", /cochlear|\bimplants?\b|\bbaha\b|bone[\s-]?anchored|bone[\s-]?conduct/],
   ["outChild", new RegExp("^(?!.*\\bmy aid)(?=.*" + CHILD + "('s)?( \\w+)? (has|have|needs?|wears?|lost|is|got|hates?|won't|doesn't|can't|aid|hearing)\\b|.*\\bfor (a|my|our) (\\w+ )?" + CHILD + ").*\\b(aid|deaf|hearing|hear)\\b")],
   ["earwax", /\bear ?drops?\b|\bolive oil\b|\bbicarb|\bear ?candles?\b|microsuction|syring|irrigat|\bdrops?\b.*\bwax\b|\bwax\b.*\bdrops?\b/],
-  ["earwax", /^(?!.*\b(aid|tubes?|tubing|domes?|moulds?|tips?|filters?|guards?)\b).*(\bear ?wax\b|\bcotton (buds?|wool)\b|\bears?\b.*\b(full of|blocked with|clogged)\b.*\bwax\b|\bwax\b.*\b(in|from|out of|inside) (my|her|his|the|your|both) (left |right )?ears?\b|\bwax\b.*\b(gp|doctor|nurse|pharmacist|chemist|removal|build[\s-]?up)\b|\b(clean|cleaning|unblock|wash) (out )?my ears?\b|\bblocked ears?\b|\bears? (is|are|feels?) (all |very |really )?blocked\b(?!.*\b(speak|talk)))/],
-  ["outTest", /\bhearing (test|tests|check|assessment|tested|checked)\b|\btest my hearing\b|\breassess|\bdo i need (a |an |some )?(new )?aid\b|\b(how|where) (do|can) (i|we|you) get (a |an |some |my )?(new |nhs |free )?aid\b(?!.*\bin\b)|\bneed (a |some )?new aid\b|\b(think|if) i need (a |an |some )?aid\b(?! \w)/],
-  ["followup", /\b(earlier|sooner|early|quicker|bring forward|brought forward)\b.*\b(appointment|follow[\s-]?up|review|visit|check[\s-]?up)\b|\b(appointment|follow[\s-]?up|review)\b.*\b(earlier|sooner|forward)\b|\b(can't|cannot|don't want to|do i have to) wait\b.*\b(appointment|follow[\s-]?up|review)\b|\b(adjust|change|alter|tweak|check)\w*\b.*\bsettings?\b|\bsettings?\b.*\b(adjust|chang|alter|wrong|right)\w*|\b(re-?tun|re-?programm?|fine[\s-]?tun)\w*|\b(aid|they|them|it) (adjusted|readjusted)\b/],
+  ["earwax", /^(?!.*\b(aid|tubes?|tubing|domes?|moulds?|tips?|filters?|guards?)\b).*(\bear ?wax\b|\bcotton (buds?|wool)\b|\bears?\b.*\b(full of|blocked with|clogged)\b.*\bwax\b|\bwax\b.*\b(in|from|out of|inside) (my|her|his|the|your|both) (left |right )?ears?\b|\bwax\b.*\b(gp|doctor|nurse|pharmacist|chemist|removal|build[\s-]?up)\b|\b(clean|cleaning|unblock|wash) (out )?my ears?\b|\bblocked ears?\b|\bears? (is|are|feels?) (all |very |really |still |so )?blocked\b(?!.*\b(speak|talk)))/],
+  ["outTest", /\bhearing (test|tests|check|assessment|tested|checked)\b|\btest my hearing\b|\breassess|\breferr(al|ed)\b|\bwaiting (list|time)s?\b(?!.*\brepair)|\b(i|we|she|he|mum|mom|mother|dad|father|husband|wife) (now |also )?needs? (a |an |some )?aid\b(?! \w)|\bdo i need (a |an |some )?(new )?aid\b|\b(how|where) (do|can) (i|we|you) get (a |an |some |my )?(new |nhs |free )?aid\b(?!.*\bin\b)|\bneed (a |some )?new aid\b|\b(think|if) i need (a |an |some )?aid\b(?! \w)/],
+  ["followup", /\b(earlier|sooner|early|quicker|bring forward|brought forward)\b.*\b(appointment|follow[\s-]?up|review|visit|check[\s-]?up)\b|\b(appointment|follow[\s-]?up|review)\b.*\b(earlier|sooner|forward)\b|\b(can't|cannot|don't want to|do i have to) wait\b.*\b(appointment|follow[\s-]?up|review)\b|\b(adjust|change|alter|tweak|check)\w*\b.*\bsettings?\b|\bsettings?\b.*\b(adjust|chang|alter|wrong|right)\w*|\badjustments?\b(?! (period|time))|\badjust(ed|ing)? (my |the |these |those )?aid\b|\btweak|\bhow many (visits|appointments)\b|\b(re-?tun|re-?programm?|fine[\s-]?tun)\w*|\b(aid|they|them|it) (adjusted|readjusted)\b/],
   ["appointment", /^(?!.*\brepair).*(\b(cancel|change|move|rearrange|reschedule|missed|miss|forgot|confirm)\b.*\bappointments?\b|\b(when|what time|where) is my\b.*\b(appointment|follow[\s-]?up)\b|\bmy (results|records|audiogram)\b)/],
 
   // Places. Local postcodes get the drop-ins.
@@ -795,72 +798,82 @@ const RULES = [
   ["outArea", new RegExp(POSTCODE + "|\\b(live|living) (in|near) (?!(brighton|hove|haywards|lewes|sussex|west sussex|east sussex|portslade|peacehaven|newhaven|worthing|crawley|a|an|the|my|sheltered|constant)\\b)[a-z]+|\\b(london|leeds|manchester|birmingham|liverpool|sheffield|bristol|newcastle|nottingham|leicester|southampton|portsmouth|norwich|glasgow|edinburgh|cardiff|belfast|scotland|wales|northern ireland|kent|surrey|essex)\\b|\\b(different|another|other) (trust|hospital|area|county)\\b")],
   ["dropin", /\bdrop[\s-]?ins?\b|\bwalk[\s-]?in\b|\bnearest\b|\bclosest\b|\bnear (to )?(me|here)\b|\bwhere (can|do|should) i go\b|\b(brighton|hove|haywards heath|lewes|peacehaven|portslade|newhaven|worthing|crawley)\b/],
 
-  ["carerWear", forFamily("\\b(won't|refus|hates?|(doesn't|don't|not|never|stopped|stop) (want to |like to |like )?(wear|use|using)|gave up|given up|giving up)")],
+  ["carerWear", forFamily("\\b(won't|refus|hates?|(doesn't|don't|not|never|stopped|stop) (want to |like to |like )?(wear|use|using)|gave up|given up|giving up|(get|encourag|persuad|convinc|remind|make|making)\\w*\\b.*\\b(wear|use (a |the |his |her |their )?(aid|them))\\b)")],
   ["talk", forFamily("\\b(talk|speak|communicat)\\w* (to|with) (my|a|an|the|him|her|them)\\b")],
-  ["talk", /\b(can|do|does)(n\'t|not)? (always |ever )?hear me\b|\bnever hears me\b|\b(communicat\w*|(talk|speak)(ing)? (to|with) (someone|people|a person) (with|who))\b/],
+  ["talk", /\b(someone|somebody|a person|people)\b.*\b(hard of hearing|deaf|with (a )?hearing loss)\b|\bliving with\b.*\b(deaf\w*|hard of hearing|hearing loss)\b/],
+  ["carerWear", /\b(won't|doesn't|refus\w* to|not) admit\b|\bin denial\b/],
+  ["talk", /^(?!.*\b(people|others)\b).*\b(can't|cannot|don't|doesn't|do|does) (always |ever )?hear me\b(?!.*\bpeople\b)|\bnever hears me\b|\b(communicat\w*|(talk|speak)(ing)? (to|with) (someone|people|a person) (with|who))\b/],
   ["carers", forFamily("\\b(put|putting|insert|inserting|get|getting)\\b(?!.*batter).*\\bin\\b")],
-  ["wet", /\b(got|gets|getting|is|are|was) (all |very |really |soaking )?wet\b|\bsoaked\b|washing machine|\b(in|into) the (toilet|sink)\b/],
-  ["water", /\bshower|\bbath|\bswim|\bpool\b|\brain(s|ed|ing)?\b|waterproof|hairspray|\bwash(ing)? (my )?hair\b/],
+  ["wet", /\b(got|gets|getting|is|are|was) (all |very |really |soaking )?wet\b|\bsoaked\b|washing machine|\b(in|into|down) the (toilet|sink|loo|sea)\b|^(?!.*\b(can|should|do|could) i\b).*\b(forgot|forgotten|left|wore|went|got|jumped|walked|still had|accident\w*)\b.*\b(shower|bath|swimming|pool|sea|rain)\b/],
+  ["water", /\bshower|\bbath(s|ing)?\b|\bswim|\bpool\b|\brain(s|ed|ing)?\b|waterproof|hair ?spray|hair ?dryer|\bsauna\b|hot tub|\bbeach\b|\bsnorkel|\bsteam\b|\bwash(ing)? (my )?hair\b/],
   ["sleeping", /\bsleep|\b(in|to) bed\b|\bout at night\b/],
-  ["glasses", /\bglasses\b|spectacles|\bmasks?\b/],
-  ["exercise", /\bexercis|\bgym\b|\bsports?\b|\bjogging\b|\bsweat/],
+  ["glasses", /\b(eye|sun)?glasses\b|\bspecs\b|spectacles|varifocals?|bifocals?|\bmasks?\b/],
+  ["exercise", /\bexercis|\bgym\b|\bsports?\b|\bjogging\b|\bsweat|\bcycling\b|\bgolf\b|\byoga\b|\btennis\b|\bdancing\b|\bwork(ing)? out in\b/],
   ["daily", /\bdaily life\b/],
-  ["travel", /\bholidays?\b|\bfly(ing)?\b|\bairports?\b|\bflights?\b|\babroad\b/],
-  ["wearTime", /^(?!.*\b(both|one|two)\b).*(\bhow (long|often)\b.*\bwear\b|\bwhen (should|do|must|can) i (have to )?wear\b|\bdo i (have|need) to wear\b|\b(should|must) i wear\b)|\bhow many hours\b|\b(wear|wearing)\b.*\b(all day|all the time|each day|every day|a day)\b/],
+  ["travel", /\bholidays?\b|\bfly(ing)?\b|\bairports?\b|\bflights?\b|\babroad\b|\b(aero)?planes?\b|\btravell?ing\b|\bcruise\b/],
+  ["wearTime", /^(?!.*\b(both|one|two)\b).*(\bhow (long|often)\b.*\bwear\b|\bwhen (should|do|must|can) i (have to )?wear\b|\bdo i (have|need) to wear\b|\b(should|must) i wear\b)|\bhow many hours\b|\b(a|some|minute|hour|regular|short) (\w+ )?(break|rest)\b(?=.*\b(aid|them|wear\w*|ears?)\b)|\baid break\b|\balways wear(ing)?\b|\bfull[\s-]time\b|\b(wear|wearing)\b.*\b(all day|all the time|each day|every day|a day)\b/],
   ["batteryCard", /\bbattery (book|card)\b/],
   ["beep", /\bbeep/],
   ["battery", /\bsticker\b/],
-  ["drain", /batter.*\b(runs|running|run) (out|down|flat)\b.*\b(fast|quick|quickly|soon|early|always)\b|batter.*\b(runs out|running out|drain\w*|dies|dying|goes flat|going flat|(doesn't|don't|not|won't) last(ing)?)\b|\bhow long\b.*batter|\b(keep|keeps|always) (changing|running out|needing)\b.*batter|batter.*\bkeeps? (going|running)\b/],
+  ["drain", /batter\w*\b.*\b(deplet\w*|faster|quicker|quickly)\b|batter\w*\b.*\blife\b|\blife\b.*\bbatter|batter.*\b(runs|running|run) (out|down|flat)\b.*\b(fast|quick|quickly|soon|early|always)\b|batter.*\b(runs out|running out|drain\w*|dies|dying|goes flat|going flat|(doesn't|don't|not|won't) last(ing)?)\b|\bhow long\b(?!.*\bcharg).*batter|\b(keep|keeps|always) (changing|running out|needing)\b.*batter|batter.*\bkeeps? (going|running)\b/],
   ["dome", /\b(domes?|soft tip)\b.*\b(off|lost|missing|gone|fell|broke|broken)\b|\b(lost|missing|broke|broken)\b.*\b(domes?|soft tip)\b/],
   ["spares", /\bspares?\b|wax guards?/],
-  ["lost", /\b(lost|misplaced|mislaid|missing|stolen|can't find|cannot find)\b/],
-  ["broken", /\b(broken?|cracked|snapped|smashed|damaged|chewed|repair(s|ed|ing)?|fix(ed|ing)?|mend(ed|ing)?|post it|send it (back|off)|trod|stood on|dropped)\b/],
+  ["lost", /\b(los(e|es|ing)|misplac\w*|mislay\w*|keep(ing)? track of) (my |your |the |her |his |their |one |a |an )?(aid|them|it|one|hers|his)\b(?! (completely|with))|\b(lost|misplaced|mislaid|missing|stolen|can't find|cannot find)\b|\bleft (it|them|one|my aid) (on|at|in) (the|a) (bus|train|taxi|hotel|hospital|plane|shop|cafe)\b/],
+  ["broken", /\b(broken?|cracked|snapped|smashed|damaged|chewed|repair(s|ed|ing)?|fix(ed|ing)?|mend(ed|ing)?|post it|send it (back|off)|packed in|trod|stood on|sat on|dropped|crushed|destroyed|split|bent)\b|\b(ate|eaten)\b.*\b(aid|moulds?|domes?)\b|\bbreak(ing)? (my |the |one |an? )?(aid|it|them)\b/],
   ["outMood", LOW_MOOD],
   // Not wearing them comes first, so "too loud and I want to give up" is not treated as a volume problem.
   [
     "giveup",
-    /\b(giv(e|ing)|gave|given) (it |them )?up\b|\bstop(ped|ping)? (wearing|using)\b|\b(don't|not|never|hardly|rarely|can't) (want to |like to |like |bear to |stand )?(wear|wearing|worn|use|using)\b|\b(not|don't|doesn't|isn't|aren't|didn't) (really |actually )?help|\bno (help|point(?! in the)|use|better|different)\b|\bpointless\b|\bwaste of time\b|\bhate (them|it\b(?! when)|wearing|using|having|my aid|these|this (thing|aid)|the aid)\b|\bwhat('?s| is) the point\b(?! of the)|\b(useless|rubbish|hopeless)\b|\bnot worth\b|\bin (the|a|my) drawer\b|\b(can't|not) get(ting)? on with\b|\bfed up\b|\b(not|can't be) bother(ed|ing)\b/,
+    /\b(giv(e|ing)|gave|given) (it |them )?up\b|\bstop(ped|ping)? (wearing|using)\b|\b(don't|not|never|hardly|rarely|can't) (want to |like to |like |bear to |stand )?(wear|wearing|worn|use|using)\b|\b(not|don't|doesn't|isn't|aren't|didn't) (really |actually )?help|\bno (help|point(?! in the)|use|better|different)\b|\bpointless\b|\bwaste of time\b|\bhate (them|it\b(?! when)|wearing|using|having|my aid|these|this (thing|aid)|the aid)\b|\bwhat('?s| is) the point\b(?! of the)|\b(can't|cannot) (stand|bear|cope with|tolerate) (them|it|these|my aid|wearing|the aid)\b|\b(unable|not able|impossible) to (wear|tolerate|get on)\b|\bdon't (really |much )?(like|enjoy) (it|them|wearing|these|my aid|the aid)\b(?! when)|\bdon't see the point\b|\bhad enough of (it|them|these|this|wearing|my aid)\b|\b(sick|tired) of (it|them|these|this|wearing|my aid)\b|\bcan't be doing with\b|\brather (not wear|go without)\b|\bdisappoint|\bregret|\bworth (it|having|bothering|wearing)\b|\b(useless|rubbish|hopeless)\b|\bnot worth\b|\bin (the|a|my) drawer\b|\b(can't|not) get(ting)? on with\b|\bfed up\b|\b(not|can't be) bother(ed|ing)\b/,
   ],
-  ["outPrivate", /^(?!.*batter).*(\bprivate(ly)?\b|specsavers|amplifon|hidden hearing|\bboots\b.*\b(aid|hearing)\b|\baid\b.*\bboots\b|\b(buy|buying)\b.*\baid\b|\b(price|prices|cost|costs|how much|free)\b.*\baid\b|\baid\b.*\b(price|prices|cost|costs|free)\b)/],
-  ["ownvoice", /\bchewing\b|\b(sound|sounds|voice|like)\b.*\b(under ?water|tunnel|hollow)\b|\b(blocked|bunged|plugged) up\b|\bhollow\b|\b(my|own|his|her) (own )?voice\b|\becho|\bbarrel\b|megaphone|\bboom(y|ing)?\b/],
-  ["headache", /^(?!.*\bno headache).*\b(headaches?|migraines?)\b.*\b(wear\w*|aid|them|noise|put)\b|\b(wear\w*|aid|them)\b.*\b(headaches?|migraines?)\b/],
-  ["tired", /\btired\b|\btiring\b|exhaust|worn out|wiped out|knackered|\bshattered\b|\bdrained\b|fatigue/],
+  ["outPrivate", /^(?!.*batter).*(\b(which|what) (\w+ )?(aid|brand|make) (should i (get|buy|choose|have)|(is|are) (the )?best)\b|\b(cheap|cheaper|less expensive)\b.*\baid\b|\bbest (\w+ )?(aid|brand)\b(?! (position|way))|\b(recommend\w*|compar\w+)\b.*\baid\b|\bprivate(ly)?\b|specsavers|amplifon|hidden hearing|\bboots\b.*\b(aid|hearing)\b|\baid\b.*\bboots\b|\b(buy|buying)\b.*\baid\b|\b(price|prices|cost|costs|how much|free)\b.*\baid\b|\baid\b.*\b(price|prices|cost|costs|free)\b)/],
+  ["ownvoice", /\bocclu|\bchew(ing)?\b|\bcrunch|\bhear(ing)? myself\b|\bmy own (breathing|footsteps|eating|swallowing)\b|\bhear my (breathing|swallowing)\b|\b(sound|sounds|voice|like)\b.*\b(under ?water|tunnel|hollow)\b|\b(blocked|bunged|plugged) up\b|\bhollow\b|\b(my|own|his|her) (own )?voice\b|\becho|\bbarrel\b|megaphone|\bboom(y|ing)?\b/],
+  ["headache", /^(?!.*\bno headache).*(\bget(ting)? (a |bad |more )?(headaches?|migraines?)\b|\b(headaches?|migraines?)\b.*\b(wear\w*|aid|them|noise|put)\b|\b(wear\w*|aid|them)\b.*\b(headaches?|migraines?)\b)/],
+  ["tired", /\btired\b(?! of (the|it))|\btiring\b|exhaust|worn out|wiped out|knackered|\bshattered\b|\bdrained\b(?! batter)|fatigue/],
   ["plan", /build[\s-]?up|\bplan\b/],
   ["notes", /\bnotes?\b|\bdiary\b|\bprepar(e|ing)\b|\bnotebook\b|\b(bring|take) to (my|the)\b|\bquestions? (to|should i|can i) ask\b|\bwhat (to|should i) ask\b/],
+  ["phonetv", /\b(telly|tv|television|radio)\b.*\b(loud|up)\b(?!.*\bsounds?\b)/],
   ["phonetv", /\b(phones?|telephone|telly|tv|television|radio)\b.*\b(can't|cannot|hard to|quiet|quieter|louder|loud enough|not clear|unclear)\b|\b(can't|cannot|hard to|struggle to) (hear|understand|follow|use)\b.*\b(phones?|telephone|telly|tv|television|radio)\b/],
   // Asking for more volume is "no sound". Everything too loud or harsh is "sharp".
   ["sound", /\b(not|isn't|aren't) (very |really |quite )?loud\b|\blouder\b|\bloud enough\b/],
-  ["noisy", new RegExp("^(?!.*\\bsupport groups?\\b).*(" + PLACES.source + ")")],
+  ["noisy", new RegExp("^(?!.*(\\bsupport groups?\\b|whistl|buzz|\\bhiss|crackl|\\bstatic\\b|\\bhumm)).*(\\b(speech|talking|conversation) in noise\\b|" + PLACES.source + ")")],
   ["sharp", new RegExp(EVERYDAY)],
   ["sharp", new RegExp("^(?!.*(whistl|squeal|buzz|crackl|hiss|humming|beep|\\bvoice\\b)).*(\\bsound(s|ed|ing)?\\b.*\\b(" + HARSH + ")\\b|\\b(" + HARSH + ")\\b.*\\bsounds?\\b|\\bsounds? (like|all|so|too|very|really) )")],
-  ["sharp", /\b(too|so|very|really) (loud|noisy|sharp|much noise)\b|\beverything\b.*\b(loud|noisy|louder)\b|\bloud\b|\bnoisy\b|\bsharp\b|\bcrisp\b|\btinny\b|\bharsh\b|\bmetallic\b|overwhelm|\bdeafening\b|\bpiercing\b/],
-  ["adjust", /\bget(ting)? used\b|\badjust|\bfirst (few )?(days?|weeks?)\b|\bnew to\b|\b(got|given|have|had) (my |some |a )?(new|first) aid\b|\bwhere (do|should) i (start|begin)\b|\bsettle\b|acclimati[sz]e/],
+  ["sharp", /\b(too|so|very|really) (loud|noisy|sharp|much noise)\b|\beverything\b.*\b(loud|noisy|louder)\b|\bloud\b|\bnoisy\b|\bsharp\b|\bcrisp\b|\btinny\b|\bharsh\b|\bmetallic\b|overwhelm|\bdeafening\b|\bpiercing\b|\b(hyper|over[\s-]?)?sensitive to\b.*\b(noise|sounds?|loud|high|frequenc\w*)\b|\b(voices?|women|children)\b.*\b(high[\s-]pitched|strong|shrill)\b|\bhigh[\s-]pitched (voices?|women|children|speech)\b/],
+  ["giveup", /\bdriv(ing|es) me (mad|crazy|nuts|insane|up the wall)\b/],
+  ["adjust", /\bget(ting)? used\b|\badjust|\bfirst (few )?(days?|weeks?)\b|\bwhere (do|should) i (start|begin)\b|\bsettle\b|acclimati[sz]e|\bstruggling with (my |the |these |them|new )/],
   [
     "speak",
-    /\b(speak|talk) (to|with) (someone|somebody|(my )?audiolog|a |an |the |staff|you\b)|\bcontact\b|\b(phone|telephone) number\b|\b(call|ring|phone|email|text) (audiolog|the |you\b|someone|somebody)|\bappointment\b|\breal person\b|\bhuman\b|\bfollow[\s-]?up\b|\bemail\b/,
+    /\b(speak|talk) (to|with) (someone|somebody|(my )?audiolog|a |an |the |staff|you\b)|\bcontact\b|\b(phone|telephone) number\b|\b(call|ring|phone|email|text) (audiolog|the |you\b|someone|somebody)|\bappointment\b|\breal person\b|\bhuman\b|\bfollow[\s-]?up\b|\bemail\b|\bcomplain|\bopening (hours|times)\b|\b(are you|is it|clinic) open\b|\bwhere (is|are) (the |you |your )?(clinic|hospital|audiology|based)\b/,
   ],
   ["bluetooth", /bluetooth|\bpair(ing)?\b(?! of)|\bconnect|\bstream|\bapp\b/],
-  ["whistling", /whistl|squeal|feedback|screech|squeak|howl|high[\s-]pitched|shrill/],
-  ["sound", /\bnothing (is )?coming (out|through)\b|\bcom(es?|ing) and go(es|ing)?\b|\bon and off\b|\bcut(s|ting)? out\b|intermittent|distort|\bsilent\b/],
+  ["whistling", /whistl|squeal|feedback|screech|squeak|howl|high[\s-]pitch|\bchirp|shrill|\bwhin(e|es|ing)\b|\bsquawk|\bfeed(s|ing) back\b/],
+  ["sound", /\bnothing (is )?coming (out|through)\b|\bcom(es?|ing) and go(es|ing)?\b|\bon and off\b|\bcut(s|ting)? (in and )?out\b|\bdrop(s|ping)? out\b|\bkeeps? (going|switching|turning) off\b|\b(only|just) (one|the left|the right|one of them)\b.*\bwork|\bone (side|aid|ear) (is |has )?(not|isn't|stopped|gone)\b|intermittent|distort|\bsilent\b/],
   ["buzzing", /\bbuzz|\bhumm|\brushing\b|\bwhoosh|\bhiss/],
   ["crackling", /crackl|\bcrackle|\bstatic\b/],
+  ["battery", /\b(gone|going|goes|went) flat\b/],
+  ["phonetv", /\b(on|from|with) (the |my |a )?(tv|telly|television|radio|phone|telephone)\b/],
   ["noise", /\bnoises?\b|\baid\b.*\bringing\b/],
   ["charging", /\bcharg(e|er|ing)\b(?! (for|me|you|us)\b)|recharg/],
   ["battery", /batter/],
   ["carers", forFamily("\\b(look(s|ing)? after|cares? for|caring for)\\b")],
+  ["fit", /^(?!.*\b(batter\w*|drawer|wax|water)\b).*\b(fall(s|ing)?|fell|slip(s|ping|ped)?|slid(es|ing)?|slide|mov(es|ing)|pop(s|ping|ped)?|com(es|ing)|work(s|ing)) out\b|\bmigrat|\bcreep(s|ing)? out\b|\bback(s|ing) out\b|\bfall(s|ing)? off (my |the |her |his )?ears?\b|\b(won't|doesn't|don't|not) stay (in|put|on)\b|\bkeep\b.*\bin (my|your|the|her|his) ears?\b/],
   ["waxWhere", /^(?!.*\b(aid|tubes?|tubing|domes?|moulds?|tips?|filters?|dirty)\b).*\bwax\b/],
-  ["cleaning", /\blook(ing)? after (my|the|them|it|aid)\b|\bclean|\bwax|earwax|\bwash|\bsmell|\bdirty\b|\btub(es?|ing)\b|\bdomes?\b/],
-  ["sore", /\bsore\b|\bitch|\brub(s|bing)?\b/],
-  ["fit", /\bfit(s|ting)?\b|comfort|\bloose\b|(fall|falls|fell|falling|slips?|slipping|comes|coming) out|\b(put|putting|get|insert)\b.*\bin\b|\bwhich way\b|\bleft (or|and|from) right\b/],
-  ["phonetv", /\bphones?\b|telephone|\bmobile\b|\btv\b|telly|television|\bradio\b|\bloop\b|telecoil|(^|\s)t[\s-](setting|switch|programme)\b/],
-  ["carers", /\bcarers?\b|\bcare home\b|\bcaring for\b|\bsomeone else\b|\bhelping someone\b/],
+  ["cleaning", /\blook(ing)? after (my|the|them|it|aid)\b|\bmaintenance\b|\bmaintain(ing)?\b|\bcare for (my|the|them)\b|\bclean|\bwip(e|es|ing)\b|\bdisinfect|condensation|\bmoisture\b|\bwax|earwax|\bwash|\bsmell|\bdirty\b|\bmucky\b|\bfilthy\b|\bgunk|\btub(es?|ing)\b|\bdomes?\b/],
+  ["sore", /\bsore\b|\bitch|\brub(s|bing)?\b|\bblister|\bchaf(e|es|ing)\b|\btender\b|\bdig(s|ging)? in\b|\bpinch|\birritat\w*\b|\ballerg|\breaction to (my |the |a |these |this )?(new )?(aid|moulds?|domes?|plastic|it|them)\b|\bfeel(s|ing)?\b.*\b(in|inside|behind) my ears?\b/],
+  ["fit", /\bfit(s|ting|ted)?\b|comfort|\bloose(r|n)?\b|\btight(er|en)?\b|\b(problems?|issues?|trouble)\b.*\bmoulds?\b|\b(red|blue) (one|mark|marker|dot|spot)\b|\bwhich (is|one is) (the )?(left|right)\b|\binsert(ing|ed)?\b|\btoo (big|small|tight)\b|\b(tiny|small|narrow|big|large) ears?( canals?)?\b|\b(does|do) (it|they|these) go (in|on)\b|\b(tak(e|ing)|remov(e|ing)|pull(ing)?) (it |them |my aid |the aid |aid )?out\b|\bremov(e|ing) (my |the )?aid\b|(fall|falls|fell|falling|slips?|slipping|comes|coming) out|\b(put|putting|get|insert)\b.*\bin\b|\bput(ting)? (it |them |my aid |the aid )on\b|\bwhich way\b|\bwhich (one|aid|side|ear)\b.*\b(ear|left|right)\b|\bleft (or|and|from) right\b/],
+  ["phonetv", /\bphones?\b|telephone|\bmobile\b|\btv\b|telly|television|\bradio\b|\bloop\b|telecoil|\b(head|ear)phones\b|\bheadsets?\b|\bphone calls?\b|(^|\s)t[\s-](setting|switch|programme)\b/],
+  ["carers", /\bcarers?\b|\bdementia\b|\belderly\b|\b(care|nursing|residential) home\b|\bcaring for\b|\bsomeone else\b|\bhelping someone\b/],
   // "Sound" alone is not enough to mean no sound. Hannah asks instead.
-  ["sound", /\bno (sound|volume)\b|\baid\b.*\bworse\b|\bvolume\b|\b(sound|it|they|aid)\b.*\b(quiet|low|lower|faint|weak|gone|went|muffled|dull)\b|\b(increase|raise|boost|turn) (up )?(the )?sound\b|\bsound\b.*\b(up|down|higher|increase|stopped)\b|\b(too|very|so|really|gone|went|a bit) quiet\b|\bmuffled\b|\bfaint\b|\bdead\b|\b(can't|cannot|couldn't|don't|not) hear(ing)? (anything|any|a thing|nothing|with (it|them|my|the|one)|through)\b|\bhear nothing\b|\bnot work|\bstopped\b|\bnot (turning|switching) on\b|(isn't|doesn't|won't|aren't|not) (work|turn|switch)|\bturn (it |them |my aid |the aid )?(up|down|on|off)\b|\bswitch (it |them |my aid |the aid )?(on|off)\b/],
-  ["cantHear", /\b(can't|cannot|couldn't|can not|not|don't|hard to|difficult to|struggl\w* to|trouble|difficulty) (always |really |quite )?(hear|hearing|understand|follow|make out|catch)\b|\bmishear|\bmumbl|\b(slurred|muddled|muddy|unclear|not clear|garbled|jumbled|fuzzy)\b|\bmissing (words|what)|\bkeep (saying|asking) (what|pardon)\b|\bhear (better|properly|clearly|more)\b/],
+  ["sound", /\bno (sound|volume)\b|\b(mal)?function|\bfault(y|s)?\b|\b(playing|packed|played) up\b|\bconked out\b|\bon the blink\b|\b(won't|doesn't|not) come on\b|\b(isn't|not) doing anything\b|\bnothing happens\b|\b(isn't|not) picking (anything|much) up\b|\bkaput\b|\b(aid|it|one|side|they)( has| have|'s)?( just)? died\b|\baid\b.*\bworse\b|\bvolume\b|\b(sound|it|they|aid)\b.*\b(quiet|low|lower|faint|weak|gone|went|muffled|dull)\b|\b(increase|raise|boost|turn) (up )?(the )?sound\b|\bsound\b.*\b(up|down|higher|increase|stopped)\b|\b(too|very|so|really|gone|went|a bit) quiet\b|\bmuffled\b|\bfaint\b|\bdead\b|\b(can't|cannot|couldn't|don't|not) hear(ing)? (anything|any|a thing|nothing|with (it|them|my|the|one)|through)\b|\bhear nothing\b|\bnot work|\bstopped\b|\bnot (turning|switching) on\b|(isn't|doesn't|won't|aren't|not) (work|turn|switch)|\bturn (it |them |my aid |the aid )?(up|down|on|off)\b|\bswitch (it |them |my aid |the aid )?(on|off)\b/],
+  ["cantHear", /\b(can't|cannot|couldn't|can not|not|don't|hard to|difficult to|struggl\w* to|trouble|difficulty) (always |really |quite )?(hear|hearing|understand|follow|make out|catch)\b|\bmishear|\bmumbl|\b(slurred|muddled|muddy|unclear|not clear|garbled|jumbled|fuzzy)\b|\bmissing (words|what)|\bkeep (saying|asking) (what|pardon)\b|\bhear (better|properly|clearly|more)\b|\blisten(ing)? to (speech|speeches|talks?|lectures?|sermons?|people)\b|\bclarity\b|\bclearer\b|\b(understand\w*|follow\w*|hear\w*)\b.*\b(speech|dialogue|words|conversations?)\b|\bask(ing|ed|s)? (people|them|everyone|everybody|him|her|others|friends|family)\b.*\b(repeat|say)\b|\bhave to (repeat|say)\b|\bpardon\b/],
+  ["adjust", /\bnewbie\b|\bbeginner\b|\bfirst[\s-]time\b|\bnew (to|aid|wearer|user)\b|\b(first|new) (\w+ )?aid\b(?! (kit|box))|\bnovice\b|\bis (this|it|that) (normal|usual)\b|\bhow long (does|will|until|before)\b.*\b(take|normal|better|easier)\b/],
+  // Something is wrong, but not what.
+  ["menu", /\b(problems?|trouble|issues?|difficult\w*|advice|question|tips)\b.*\baid\b|\baid\b.*\b(problems?|trouble|issues?|advice|question|tips)\b/],
   ["outMedical", /\b(blood pressure|diabet\w*|medicines?|medication|tablets|pills|antibiotics?|paracetamol|ibuprofen|headaches?|migraines?|stroke|flu|covid|(have|got|with) a cold|cough\w*|throat|knees?|hips?|arthritis|eyes?|eyesight|cataracts?|heart|cancer|dentist|teeth|toothache|rash|insomnia|prescriptions?|vaccines?|jabs?|doctor|gp)\b/],
   ["outChat", /^(?!.*\b(aid|hear|hearing|listen\w*|wear\w*|them)\b).*\b(weather|jokes?|news|football|cricket|recipes?|cook|lottery|politics|prime minister|president|capital of|what (time|day|date) is it|what's the (time|date)|sing|song|story|poem|quiz|love you|marry|horoscope|shopping|bank|computer|internet|wifi|email password)\b/],
   ["hello", /^\W*(hi|hiya|hello|hey|good (morning|afternoon|evening))\b/],
-  ["carers", forFamily("\\b(help|his|hers?|him|their|theirs)\\b")],
+  ["carers", forFamily("\\b(help|his|hers?|him|their|theirs|deaf|hearing|she|he)\\b")],
   ["thanks", /\bthank(s| you)\b|\bcheers\b|\b(good)?bye\b|\bthat's all\b/],
 ];
 

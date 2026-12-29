@@ -9,6 +9,10 @@ Hearty Hannah is a web chatbot for older adults in their first weeks with new NH
 - Signs of an emergency (such as a stroke, chest pain or thoughts of suicide) get 999, 111 or Samaritans, never a hearing aid answer.
 - If hearing has got worse, she asks how quickly. A change over days or weeks leads to NHS 111, and a slow change leads to a hearing test.
 - Exact words are tried first. If nothing matches, she allows 1 wrong letter in words of 5 to 7 letters and 2 in longer words, and never "corrects" a real word. If a misspelt word may be an urgent symptom, she asks "Did you mean…?" first.
+- If she still can't match a question, she offers the two closest topics: "Did you mean one of these?"
+- If a question has two problems, she answers the first and offers a button for the second: "You also mentioned the battery."
+- "Help", "menu" and "start" show the topics.
+- Replies are short: one block of advice, then buttons. Contact details are behind "Need a person?" and clinic times are behind "Drop-in times".
 - Every advice answer shows its sources.
 - The optional Speak button uses the browser's own speech recognition. Some browsers, including Chrome, may send the recording to their maker's servers to turn it into text.
 
@@ -23,9 +27,8 @@ The home page says who Hannah is for. If a question is outside that, she says so
 | Children's hearing aids | Asks "a child or an adult?", then the child's audiology team and the National Deaf Children's Society |
 | Private hearing aids and prices | The company that supplied them, or how to get NHS aids |
 | Hearing tests | Audiology or a GP |
-| Earwax in the ear | A pharmacist or GP surgery nurse |
 | Another part of the UK | Their own audiology service and RNID |
-| Feeling low or lonely | GP, Samaritans, and audiology if hearing aids are part of it |
+| Feeling low or lonely | Someone they trust, a GP, local groups and RNID. Samaritans if they are struggling to cope |
 | Other health problems | Pharmacist, GP or NHS 111 |
 | Everyday chat, such as jokes or weather | Back to hearing aid topics |
 
@@ -41,7 +44,7 @@ Safety checks run before these, and questions about using hearing aids still win
 | `chat.js` | The conversation and feedback questions |
 | `results.js` | Feedback notes kept in this browser |
 | `voice.js` | The Speak button |
-| `tests/matching.js` | Checks that questions reach the right answer |
+| `tests/matching.js` | Checks that questions reach the right answer, and that replies stay short |
 | `tests/phrases.csv` | More test questions. Opens in Excel, and new rows are tested automatically |
 
 ## Use it
