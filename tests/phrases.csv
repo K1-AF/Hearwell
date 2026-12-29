@@ -277,7 +277,7 @@ my daughter thinks I should stop using them,giveup
 what's the best brand of hearing aid,outPrivate
 are private ones better than NHS,outPrivate
 what do hearing aids cost,outPrivate
-is there a charge for new tubes,cleaning
+is there a charge for new tubes,retube
 how can I get my hearing checked,outTest
 do I need another hearing assessment,outTest
 I missed my appointment,appointment
@@ -877,3 +877,7 @@ I need new tubes,retube
 can I speak to my audiologist,speak
 is it normal,adjust
 my glasses knock it,glasses
+one is not working,oneSide
+the latch is broken,drawer
+I need a new tube,retube
+can it record my voice,privacy
