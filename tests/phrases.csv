@@ -69,7 +69,7 @@ can i wear them at the gym,exercise
 taking them on holiday,travel
 it keeps squeeling,whistling
 wistling,whistling
-it whistles when i hug someone,whistling
+it whistles when i hug someone,hug
 high pitched noise,whistling
 feedback when i put my hat on,whistling
 squeaking,whistling
@@ -93,18 +93,18 @@ battry,battery
 lost my battery book,batteryCard
 how do i clean them,cleaning
 wax in the dome,cleaning
-tube is going yellow,cleaning
+tube is going yellow,retube
 water droplets in the tube,cleaning
-when do i need new tubing,cleaning
+when do i need new tubing,retube
 how often change the dome,cleaning
 where can i get spare domes,spares
 cleaning my earmould,cleaning
-it keeps falling out,fit
+it keeps falling out,slipping
 how do i put it in,fit
 rubs behind my ear,sore
 which way does it go in,fit
 its uncomfortable,fit
-feels loose,fit
+feels loose,slipping
 my ear is itchy,sore
 the aid hurts,checkPain
 i cant hear on the phone,phonetv
@@ -151,10 +151,10 @@ cochlear implant,outImplant
 my son has a hearing aid,outChild
 how much do private hearing aids cost,outPrivate
 i want a hearing test,outTest
-there is a ringing in my left ear at night,outTinnitus
+there is a ringing in my left ear at night,outTinnitusOne
 I have a constant hissing in both ears,outTinnitus
 I can't hear the phone ringing,phonetv
-I can't hear the doorbell ringing,cantHear
+I can't hear the doorbell ringing,equipment
 my hearing aid is making a ringing noise,noise
 my hearing aid is buzzing,buzzing
 tinitus is driving me mad,outTinnitus
@@ -171,7 +171,7 @@ my granddaughter swallowed a battery,swallowed
 my child has earache,urgent
 are specsavers hearing aids better,outPrivate
 where can I buy a smaller hearing aid,outPrivate
-how much is a replacement if I lost my hearing aid,lost
+how much is a replacement if I lost my hearing aid,lostCost
 how much do batteries cost,battery
 are the batteries free,battery
 do I have to pay for repairs,broken
@@ -231,10 +231,10 @@ the dome came off in my hand,dome
 my ear smells,urgent
 the mould smells,cleaning
 I lost my balance,urgent
-the battery is leaking,battery
+the battery is leaking,leaking
 how long do hearing aids last,unknown
-do I need to wear both,unknown
-can I wear just one,unknown
+do I need to wear both,bothEars
+can I wear just one,bothEars
 can I drive with them,unknown
 I am going to Spain can I fly with them,travel
 can I have an MRI with them,unknown
@@ -248,7 +248,7 @@ can you help my dog hear,unknown
 my wife is fed up with me not wearing them,carerWear
 the sound keeps coming and going,sound
 I want a refund,unknown
-how do I complain,speak
+how do I complain,complain
 can you book me an appointment,speak
 where are you based,speak
 I'm deaf in one ear,checkHearing
@@ -348,16 +348,16 @@ who made you,about
 can hearing aids make me dizzy,urgent
 is it normal to have a headache from hearing aids,headache
 what's the point of the T setting,phonetv
-"there's no point in the red marker, it has rubbed off",fit
+"there's no point in the red marker, it has rubbed off",leftRight
 what is a dome,cleaning
-a cold wind makes a noise,sharp
+a cold wind makes a noise,wind
 "I got new glasses, will they fit with my aids",glasses
 my cat ran off with it,unknown
 how do I turn it off,onoff
-which is the left one,fit
+which is the left one,leftRight
 my left ear is worse than my right,checkHearing
 are you open on Sundays,speak
-do you speak Polish,unknown
+do you speak Polish,language
 what's your name,unknown
 can I use someone else's hearing aid,carers
 thanks Hannah,thanks
@@ -375,19 +375,19 @@ I can't hear the computer,cantHear
 I can't hear in church,cantHear
 I went to the football and it was too loud,sharp
 is there an app for my phone,bluetooth
-the red light is on,unknown
-where does the red one go,fit
+the red light is on,charging
+where does the red one go,leftRight
 my hands are sore from changing batteries,battery
 my fingers hurt when I change the battery,checkPain
 I have arthritis and can't change the battery,battery
 my eyesight is bad and I can't see the battery,battery
-my doctor said I need my tubes changed,cleaning
+my doctor said I need my tubes changed,retube
 the nurse said my hearing aid is broken,broken
 I have a private hearing aid that whistles,outPrivate
 my hearing aid cost a lot and it is broken,broken
 I'm worried I will lose them,lost
 can I get a spare hearing aid,spares
-how do I know which is left and right,fit
+how do I know which is left and right,leftRight
 who do I call about batteries,battery
 do you have a phone number,speak
 the drop in was closed,dropin
@@ -412,11 +412,11 @@ I have no headache just whistling,whistling
 it hurts my head when plates clatter,outMedical
 wax stuck in my ear,earwax
 I left my dome in the bathroom,cleaning
-which one goes in the left ear,fit
+which one goes in the left ear,leftRight
 the tip is still in my left ear,domeStuck
 my ear is still blocked,earwax
 my new hearing aids keep whistling,whistling
-I've just got new hearing aids and they keep falling out,fit
+I've just got new hearing aids and they keep falling out,slipping
 I just got my hearing aids and can't hear the tv,phonetv
 my husband died and I have his hearing aids,carers
 the battery keeps falling out,battery
@@ -427,9 +427,9 @@ people can't hear me,cantHear
 my dog ate my hearing aid,broken
 my dog ate a battery,swallowed
 are hearing aids worth it,giveup
-which hearing aid is for the left ear,fit
+which hearing aid is for the left ear,leftRight
 what is the best way to clean a hearing aid,cleaning
-my problem is the tube has gone yellow,cleaning
+my problem is the tube has gone yellow,retube
 trouble with my hearing aids,menu
 I'm having difficulty putting my aids in,fit
 how do I take them out,fit
@@ -439,39 +439,39 @@ I can't stand the noise,noise
 I can't bear the noise in pubs,noisy
 my ear is irritated and has discharge,urgent
 the background noise is driving me mad,noisy
-it won't stay in my ear,fit
+it won't stay in my ear,slipping
 I feel a pain in my ear,urgent
 I feel dizzy when I put them in,urgent
-my nan has dementia and takes them out,carers
+my nan has dementia and takes them out,dementiaCare
 can my husband come to my appointment with me,speak
 advice on hearing aids,menu
-work out how to use the volume button,sound
+work out how to use the volume button,buttons
 I'm losing my hearing,checkHearing
 I lose my balance when I wear it,urgent
 how long is the adjustment period,adjust
 can they adjust my hearing aid,followup
-I hear my heartbeat in my ear,outTinnitus
+I hear my heartbeat in my ear,outTinnitusPulse
 the phone is buzzing,buzzing
 people say I have the telly too loud,phonetv
 how do I tighten the tube,cleaning
-what does the blue dot mean,fit
+what does the blue dot mean,leftRight
 reaction to antibiotics,outMedical
-one ear is not hearing anything,sound
-only one is working,sound
+one ear is not hearing anything,oneSide
+only one is working,oneSide
 I can't hear the words on the telly,phonetv
 it doesn't fit in the box,fit
 how long will it take to get a repair,broken
 how long does an appointment take,speak
 how long will the battery take to charge,charging
-people living with dementia and deafness,talk
+people living with dementia and deafness,dementiaCare
 I don't like the noise,noise
 I don't like them,giveup
 I'm sick of these things,giveup
 I am tired of the whistling,whistling
-keep the battery in your ear,battery
+keep the battery in your ear,checkBattery
 my ear is backing up with wax,waxWhere
 I have big ears,fit
-the drawer won't stay in,fit
+the drawer won't stay in,drawer
 it's gone flat,battery
 my voice has gone flat,ownvoice
 I get headaches and my face is numb,emergency
@@ -516,7 +516,7 @@ strange noise,noise
 funny sound,noise
 it's making a noise,noise
 flat battery and it whistles,whistling
-the tube is yellow and it's whistling,whistling
+the tube is yellow and it's whistling,retube
 it's too loud and hurts my confidence,sharp
 my ear is itchy and the battery died,battery
 sooner appointment,followup
@@ -555,3 +555,325 @@ I need a hearing aid,outTest
 I want a hearing aid,outTest
 I need my hearing aid,menu
 need help with my hearing aid,menu
+battery stuck in my ear,batteryInside
+there's a battery up his nose,batteryInside
+my grandson put a battery in his nose,batteryInside
+skin behind my ear is red and hot,infection
+behind my ear is swollen,infection
+I have a fever and a sore ear,infection
+the bone behind my ear is swollen,infection
+I poked my ear with a cotton bud,earInjury
+my ear is red and hot,infection
+ringing in one ear only,outTinnitusOne
+sudden ringing in one ear,urgent
+pulsing sound in my ear,outTinnitusPulse
+I can hear my heartbeat in my ear,outTinnitusPulse
+chewing sounds loud,ownvoice
+my jaw hurts,outMedical
+hearing my own breathing,ownvoice
+How do I change programs?,buttons
+Is there a quiet button?,buttons
+is there a music button,buttons
+Why does it beep when I press the button?,buttons
+what does the button do,buttons
+how do I turn the volume down,buttons
+Should I wear both at once?,bothEars
+Only one ear was fitted,bothEars
+do I need two hearing aids,bothEars
+hairspray,products
+hair dye,products
+perfume,products
+suncream,products
+can I use hairspray,products
+drying capsules,moisture
+drying beads,moisture
+humid weather,moisture
+dehumidifier,moisture
+sweat damage,moisture
+charging abroad,travel
+do I need a plug adapter,travel
+airport security,travel
+do I take them out at airport security,travel
+wind noise,wind
+wind rushing outside,wind
+scratching noise on my clothes,crackling
+interference near the microwave,buzzing
+interference near my phone,buzzing
+it squeals when I hug someone,hug
+whistles when I lean back,hug
+"left works, right doesn't",oneSide
+one is louder than the other,oneSide
+wax guard blocked,waxGuard
+how do I change a wax guard,waxGuard
+filter is clogged,waxGuard
+battery door won't close,drawer
+battery drawer is stuck,drawer
+battery tab won't peel,battery
+battery is leaking,leaking
+corroded battery,leaking
+orange light flashing,charging
+dock not charging,charging
+how long to charge,charging
+where do I throw old hearing aid batteries,recycle
+battery recycling,recycle
+stiff tube,retube
+the elbow is cracked,retube
+how often to retube,retube
+tube has gone yellow,retube
+Do I need olive oil before my appointment?,waxVisit
+how long does wax removal take?,waxVisit
+microsuction,waxVisit
+which aid is left,leftRight
+is red right or left,leftRight
+dome feels too big,slipping
+dome too small,slipping
+keeps popping out when I chew,slipping
+keeps slipping out when I smile,slipping
+hearing aid mode on iPhone,phoneMode
+telecoil on landline,phonetv
+captions,captions
+subtitles,captions
+Bluetooth keeps disconnecting,pairing
+can't find my hearing aid in settings,pairing
+is there an app to find my hearing aid,findAid
+is it covered by home insurance,lostCost
+lost in hospital,lostCost
+lost in the care home,lostCost
+Do I get a loaner while it's repaired?,loan
+is it under warranty,loan
+Relay UK,access
+BSL interpreter,access
+I need a sign language interpreter,access
+large print letters,access
+can you email instead of phoning,access
+home visit,homeVisit
+housebound,homeVisit
+hospital transport,homeVisit
+Can I book on behalf of my parent?,behalf
+can I collect batteries for my mum,behalf
+can I speak to audiology for my dad,behalf
+mum keeps hiding her hearing aids,dementiaCare
+dad with dementia pulls them out,dementiaCare
+taking them out at night with dementia,dementiaCare
+How long is the NHS audiology wait?,outWait
+Right to Choose,outWait
+flashing doorbell,equipment
+smoke alarm for deaf people,equipment
+TV headset,phonetv
+Where does my chat go?,privacy
+is this private,privacy
+do you record my voice,privacy
+start over,menu
+bigger text,display
+make the writing bigger,display
+another language,language
+how do I complain about audiology,complain
+leave feedback,feedback
+a battery is lodged in her nostril,batteryInside
+my son pushed a hearing aid battery up his nose,batteryInside
+the little battery has gone inside my ear,batteryInside
+battery fell into my ear,batteryInside
+I think the battery came out in my ear,checkBattery
+theres a batery stuck up his nose,did you mean battery
+the area behind my ear is swollen and hot,infection
+my ear is infected,infection
+I think I've got an ear infection,infection
+I have a lump behind my ear,infection
+high temperature and earache,infection
+my ear is puffy and red,infection
+I jabbed my ear with a cotton bud,earInjury
+I pushed the cotton bud in too far,earInjury
+I've burst my eardrum,earInjury
+I banged my ear on the door,earInjury
+my ear is swolen,did you mean swollen
+the battery is in the wrong way,battery
+the battery in my left hearing aid is flat,battery
+how do I put the battery in my in ear hearing aid,battery
+my hearing aid is in my ear but the battery is dead,battery
+no swelling just sore,sore
+my hearing aid is in my ear and it whistles,whistling
+the mould rubs behind my ear and it's red,sore
+my ears get hot wearing them,sore
+I had a perforated eardrum years ago can I use drops,earwax
+I cut my hair and now it crackles,crackling
+I can hear my pulse in my ear,outTinnitusPulse
+the ringing beats like my heart,outTinnitusPulse
+tinnitus in my left ear only,outTinnitusOne
+buzzing in my right ear,outTinnitusOne
+I have tinnitus in both ears,outTinnitus
+my own breathing is really loud,ownvoice
+eating crisps is so loud,ownvoice
+my jaw aches when I wear them,checkPain
+what is the button on the back for,buttons
+how do I switch programme,buttons
+can I turn the volume down,buttons
+there's three beeps when I push the button,buttons
+do I need to wear both of them,bothEars
+do I wear them both together,bothEars
+they only gave me one hearing aid,bothEars
+can I just wear one,bothEars
+can I put perfume on with them in,products
+I'm having my hair dyed tomorrow,products
+do I take them out at the hairdresser,products
+will sun cream damage them,products
+my hearing aids get sweaty,moisture
+it's very humid where I live,moisture
+do I need a drying box,moisture
+can I charge them in Spain,travel
+will they set off the airport scanner,travel
+do I need an adaptor for the charger in France,travel
+it's horrible in the wind,wind
+windy days are awful,wind
+it makes a noise when my scarf touches it,crackling
+my collar rubs on it and makes a noise,crackling
+it whistles when I put my head on the pillow,hug
+squeals when my granddaughter hugs me,hug
+it whistles if I lean on a cushion,hug
+it buzzes near the computer,buzzing
+the right one has stopped working,oneSide
+my left hearing aid is dead,oneSide
+one side is quieter,oneSide
+left one is fine but the right one isn't,oneSide
+the left aid isn't as loud as the right,oneSide
+the little white filter is blocked with wax,waxGuard
+how do I replace the wax trap,waxGuard
+the battery compartment is jammed,drawer
+I can't shut the battery door,drawer
+the little door won't shut,drawer
+battery has gone rusty,leaking
+there's white stuff on the battery,leaking
+red light on the charger,charging
+the light isn't coming on when it charges,charging
+can I leave them on charge overnight,charging
+what do I do with old batteries,recycle
+how do I get rid of used batteries,recycle
+the tube has gone hard,retube
+my tube is split,retube
+the tubing is yellow and brittle,retube
+do I need to change the tube,retube
+should I use drops before my microsuction,waxVisit
+how long will my ear wax appointment take,waxVisit
+where can I get my ears syringed,earwax
+can I have my wax removed on the NHS,waxVisit
+how can I tell left from right,leftRight
+what colour is the left one,leftRight
+is blue left,leftRight
+I've mixed them up,leftRight
+it slides out when I talk,slipping
+keeps coming out when I smile,slipping
+my phone won't find my hearing aids,pairing
+it keeps losing the bluetooth connection,pairing
+the hearing aids won't connect,pairing
+my hearing aid isn't showing up on my phone,pairing
+is my phone compatible with my hearing aid,phoneMode
+how do I get subtitles on the telly,captions
+live captions,captions
+I can't hear the doorbell,equipment
+I can't hear the smoke alarm,equipment
+can the app find it,findAid
+where are my hearing aids,findAid
+I lost it when I was in hospital,lostCost
+the care home lost my mum's hearing aid,lostCost
+do I have to pay if I lose one,lostCost
+will my insurance pay,lostCost
+can I borrow one while mine is mended,loan
+how long is the guarantee,loan
+can you text me instead,access
+do you have easy read,access
+can you do a home visit for my dad,homeVisit
+I can't leave the house,homeVisit
+I can't get to the hospital,homeVisit
+I don't drive,homeVisit
+can I ring up for my husband,behalf
+can my daughter collect my batteries,behalf
+do you need her permission,behalf
+can I make an appointment for my mum,behalf
+dad keeps pulling them out,dementiaCare
+my husband has alzheimer's and hates them,dementiaCare
+mum keeps losing her hearing aids,lost
+does hearing loss cause dementia,outMedical
+how long will I have to wait for hearing aids,outWait
+can I choose a different hospital,outWait
+can I go to a different clinic,outWait
+do you save my messages,privacy
+who can see what I type,privacy
+the writing is too small,display
+I can't read this,display
+can you speak Welsh,language
+my mum doesn't speak English,language
+I want to make a complaint,complain
+the staff were rude,complain
+I'd like to give some feedback,feedback
+where can I leave a review,feedback
+my aid gives feedback,whistling
+my wife complains the TV is too loud,phonetv
+start again,menu
+dad has got a hearing aid battery stuck in his ear,batteryInside
+baby put a battery in her ear,batteryInside
+the battery is stuck in my hearing aid,drawer
+the battery fell out in my ear,batteryInside
+the battery went flat while it was in my ear,battery
+how do I get the battery in my right ear one,battery
+ear infected and hot,infection
+stabbed my ear drum with a hairgrip,earInjury
+swelling around the ear,infection
+the wind makes them roar,wind
+the button doesn't do anything,buttons
+how do I mute them,buttons
+what are the programmes for,buttons
+my favourite tv programmes are hard to hear,phonetv
+can I use my hearing aids on a plane,travel
+will the security scanner damage my hearing aids,travel
+foundation and make up,products
+drying pot,moisture
+the tube has condensation in it,cleaning
+one of my hearing aids has died,oneSide
+only the left one is working,oneSide
+battery cover snapped off,drawer
+drawer is hard to open,drawer
+charging light flashes orange,charging
+charger won't work,charging
+are hearing aid batteries recyclable,recycle
+the plastic hook has cracked,retube
+the bend in the tube has gone stiff,retube
+appointment for micro suction next week what do I do,waxVisit
+how should I prepare for ear wax removal,waxVisit
+how do I know which is my right one,leftRight
+the red one,leftRight
+need a smaller dome,slipping
+bluetooth has stopped,pairing
+turn on hearing aid compatibility,phoneMode
+subtitle,captions
+doorbell that flashes,equipment
+what if I lose one,lost
+how much is it if I lose one,lostCost
+I lost my hearing aid on the ward,lostCost
+tracking app,findAid
+still under guarantee,loan
+do you do letters in braille,access
+is there transport to the hospital,homeVisit
+my mum is housebound,homeVisit
+I look after mum can I speak for her,behalf
+can I collect my dad's batteries,behalf
+grandma throws her hearing aids away,dementiaCare
+my dad keeps taking them out,dementiaCare
+how long is the waiting list,outWait
+can I pick which hospital,outWait
+print is tiny,display
+I only speak Punjabi,language
+the audiologist was rude to me,complain
+who do I complain to,complain
+survey,feedback
+I need more batteries,battery
+both hearing aids whistle,whistling
+both of them have stopped working,sound
+I lost both hearing aids,lost
+my two hearing aids are broken,broken
+the paper is loud,sharp
+I read the leaflet and still can't change the battery,battery
+is it private or nhs,outPrivate
+do I need a bigger battery,battery
+I need new tubes,retube
+can I speak to my audiologist,speak
+is it normal,adjust
+my glasses knock it,glasses

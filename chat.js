@@ -146,6 +146,7 @@ function checkSpelling(question, meant, id, otherwise) {
 
 // also: a second problem in the question. near: the closest topics, if Hannah is not sure.
 function showAnswer(question, id, { also, near = [] } = {}) {
+  if (id === "rate") return askFeedback(question);
   const answer = ANSWERS[id];
   const mine = you(question);
   const reply = hannah(near.length ? "I’m sorry, I’m not sure what you need. Did you mean one of these?" : answer.text);
@@ -167,7 +168,7 @@ function showAnswer(question, id, { also, near = [] } = {}) {
 
   const goTo = ([label, to]) => [label, () => showAnswer(label, to)];
   const menu = ["Main menu", mainMenu];
-  const finish = ["Finish", askFeedback];
+  const finish = ["Finish", () => askFeedback()];
 
   const next = [...near, ...(answer.ask || [])].map(goTo);
   if (answer.dropin) next.push(goTo(["Drop-in times", "dropin"]));
@@ -196,14 +197,14 @@ function showAnswer(question, id, { also, near = [] } = {}) {
 function helped() {
   const mine = you("That helped");
   hannah("I’m glad that helped. Is there anything else you need?");
-  addChoices("", [["Main menu", mainMenu], ["No, I’m finished", askFeedback]]);
+  addChoices("", [["Main menu", mainMenu], ["No, I’m finished", () => askFeedback()]]);
   present(mine);
 }
 
 // ---------- Feedback ----------
-function askFeedback() {
-  const mine = you("I’m finished");
-  hannah("Thank you for talking with me. Was Hearwell useful today?");
+function askFeedback(said = "I’m finished") {
+  const mine = you(said);
+  hannah(ANSWERS.rate.text);
   addChoices("", [["👍 Yes, useful", () => askComment("useful")], ["👎 No, not useful", () => askComment("not useful")]]);
   present(mine);
 }

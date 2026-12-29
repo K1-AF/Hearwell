@@ -75,7 +75,7 @@ const CASES = [
   ["how do I get spares", "spares"],
   ["I need wax guards", "spares"],
   ["how do I put it in", "fit"],
-  ["it keeps falling out", "fit"],
+  ["it keeps falling out", "slipping"],
   ["my ear is sore", "sore"],
   ["I can't hear the TV", "phonetv"],
   ["how do I use the phone", "phonetv"],
