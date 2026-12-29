@@ -4,6 +4,34 @@ const form = document.getElementById("form");
 const input = document.getElementById("question");
 let choices = null; // the buttons under the newest answer
 
+// ---------- Main menu ----------
+// There are two views: the main menu, and the chat. The browser's Back button
+// also goes from the chat to the main menu, instead of leaving the site.
+const page = document.body.classList;
+history.scrollRestoration = "manual";
+if (history.state) history.replaceState(null, ""); // after a reload the chat is empty
+
+function openChat() {
+  if (page.contains("chatting")) return;
+  page.add("chatting");
+  history.pushState({ chat: true }, "");
+}
+
+function mainMenu() {
+  if (history.state) history.back(); // then popstate, below
+  else page.remove("chatting");
+}
+
+addEventListener("popstate", () => {
+  page.toggle("chatting", Boolean(history.state));
+  if (history.state) return log.lastElementChild.scrollIntoView();
+  scrollTo(0, 0);
+  document.getElementById("hello").focus({ preventScroll: true });
+});
+
+document.getElementById("main-menu").addEventListener("click", mainMenu);
+document.getElementById("about-open").addEventListener("click", () => document.getElementById("about").showModal());
+
 // textContent is used for all words, so typed text is never treated as HTML.
 function add(parent, tag, text, className) {
   const el = document.createElement(tag);
@@ -34,9 +62,18 @@ function you(text) {
 
 function hannah(text) {
   const reply = add(log, "div", "", "bubble");
+  reply.tabIndex = -1;
   add(reply, "p", "Hannah", "who");
   add(reply, "p", text);
   return reply;
+}
+
+// Shows the newest question at the top. The button that was pressed has gone, so
+// move the keyboard and screen reader to the reply, unless the person is typing.
+function present(mine) {
+  openChat();
+  if (document.activeElement !== input) mine.nextElementSibling.focus({ preventScroll: true });
+  mine.scrollIntoView({ block: "start" });
 }
 
 // items: [label, what to do], or a line of text
@@ -104,7 +141,7 @@ function checkSpelling(question, meant, id, otherwise) {
     ["No", () => showAnswer("No", otherwise)],
     ["I’m not sure", () => showAnswer("I’m not sure", id)],
   ]);
-  mine.scrollIntoView({ block: "start" });
+  present(mine);
 }
 
 // also: a second problem in the question. near: the closest topics, if Hannah is not sure.
@@ -129,7 +166,7 @@ function showAnswer(question, id, { also, near = [] } = {}) {
   if (answer.sources) addSources(reply, answer.sources);
 
   const goTo = ([label, to]) => [label, () => showAnswer(label, to)];
-  const another = ["Choose another topic", () => showAnswer("Choose another topic", "menu")];
+  const menu = ["Main menu", mainMenu];
   const finish = ["Finish", askFeedback];
 
   const next = [...near, ...(answer.ask || [])].map(goTo);
@@ -138,8 +175,8 @@ function showAnswer(question, id, { also, near = [] } = {}) {
 
   // Advice has sources. Without them this is a question, a greeting or an emergency.
   if (id === "menu" || id === "hello" || id === "unknown") addChoices("", next);
-  else if (!answer.sources || answer.urgent) addChoices("", [...next, another]);
-  else if (answer.contact || id.startsWith("out")) addChoices("", [...next, another, finish]);
+  else if (!answer.sources || answer.urgent) addChoices("", [...next, menu]);
+  else if (answer.contact || id.startsWith("out")) addChoices("", [...next, menu, finish]);
   else {
     // One way to reach a person is enough.
     const hasPerson = (answer.ask || []).some(([, to]) => ANSWERS[to].contact);
@@ -149,18 +186,18 @@ function showAnswer(question, id, { also, near = [] } = {}) {
       ["That helped", () => { record("helped", id); helped(); }],
       ["That didn’t help", () => { record("not helped", id); showAnswer("That didn’t help", answer.escalate || "escalate"); }],
       ...(hasPerson ? [] : [goTo(["Need a person?", answer.person || "speak"])]),
-      another,
+      menu,
     ]);
   }
 
-  mine.scrollIntoView({ block: "start" });
+  present(mine);
 }
 
 function helped() {
   const mine = you("That helped");
   hannah("I’m glad that helped. Is there anything else you need?");
-  addChoices("", [["Choose another topic", () => showAnswer("Choose another topic", "menu")], ["No, I’m finished", askFeedback]]);
-  mine.scrollIntoView({ block: "start" });
+  addChoices("", [["Main menu", mainMenu], ["No, I’m finished", askFeedback]]);
+  present(mine);
 }
 
 // ---------- Feedback ----------
@@ -168,7 +205,7 @@ function askFeedback() {
   const mine = you("I’m finished");
   hannah("Thank you for talking with me. Was Hearwell useful today?");
   addChoices("", [["👍 Yes, useful", () => askComment("useful")], ["👎 No, not useful", () => askComment("not useful")]]);
-  mine.scrollIntoView({ block: "start" });
+  present(mine);
 }
 
 function askComment(rating) {
@@ -187,8 +224,8 @@ function askComment(rating) {
   const end = (said) => {
     const last = you(said);
     hannah("Thank you. Take care, and come back any time.");
-    addChoices("", [["Choose another topic", () => showAnswer("Choose another topic", "menu")]]);
-    last.scrollIntoView({ block: "start" });
+    addChoices("", [["Main menu", mainMenu]]);
+    present(last);
   };
   send.type = "submit";
   choices.addEventListener("submit", (event) => {
@@ -199,12 +236,12 @@ function askComment(rating) {
     end(comment);
   });
   skip.addEventListener("click", () => end("Skip"));
-  mine.scrollIntoView({ block: "start" });
+  present(mine);
 }
 
 // ---------- Asking ----------
 document.querySelectorAll("[data-topic]").forEach((button) => {
-  button.addEventListener("click", () => showAnswer(button.textContent.trim(), button.dataset.topic));
+  button.addEventListener("click", () => showAnswer(button.dataset.say || button.textContent.trim(), button.dataset.topic));
 });
 
 form.addEventListener("submit", (event) => {

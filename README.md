@@ -12,13 +12,15 @@ Hearty Hannah is a web chatbot for older adults in their first weeks with new NH
 - If she still can't match a question, she offers the two closest topics: "Did you mean one of these?"
 - If a question has two problems, she answers the first and offers a button for the second: "You also mentioned the battery."
 - "Help", "menu" and "start" show the topics.
+- There are two views: the main menu and the chat. The Main menu button is always at the top of the chat, and the browser's Back button goes to the main menu too.
+- On a laptop, desktop or tablet, the whole main menu fits in the window without scrolling. Its sizes follow the height of the window.
 - Replies are short: one block of advice, then buttons. Contact details are behind "Need a person?" and clinic times are behind "Drop-in times".
 - Every advice answer shows its sources.
 - The optional Speak button uses the browser's own speech recognition. Some browsers, including Chrome, may send the recording to their maker's servers to turn it into text.
 
 ## What Hannah does not cover
 
-The home page says who Hannah is for. If a question is outside that, she says so and points to someone who can help. These answers have ids that start with `out` in `answers.js`.
+"About and privacy" on the main menu says who Hannah is for. If a question is outside that, she says so and points to someone who can help. These answers have ids that start with `out` in `answers.js`.
 
 | Question about | Where she sends people |
 |---|---|

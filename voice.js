@@ -75,7 +75,7 @@
     if (recognition) recognition.abort();
   }
   form.addEventListener("submit", cancel);
-  document.querySelectorAll(".topic").forEach((topic) => topic.addEventListener("click", cancel));
+  document.querySelectorAll("[data-topic]").forEach((topic) => topic.addEventListener("click", cancel));
 
   button.hidden = false;
 })();

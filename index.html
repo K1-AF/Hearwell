@@ -8,7 +8,12 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header>Hearwell</header>
+<header>
+  <h1>Hearwell</h1>
+  <p class="official">Student project, not an official NHS service</p>
+  <button type="button" id="about-open">About and privacy</button>
+  <button type="button" id="main-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>Main menu</button>
+</header>
 <main>
 <div class="welcome">
   <div class="hello">
@@ -40,9 +45,11 @@
       <circle cx="204" cy="168" r="11" fill="#e98f76" opacity=".45"/>
     </svg>
     <div class="greeting">
-      <h1>Hi, I’m Hearty Hannah.<br>How can I assist you today?</h1>
-      <p>Help for your first weeks with new NHS hearing aids. I’m not a person and can’t give medical advice.</p>
-      <button type="button" class="helping" data-topic="carers">Helping someone else?</button>
+      <h2 id="hello" tabindex="-1">Hi, I’m Hearty Hannah. <br>How can I assist you today?</h2>
+      <div class="intro">
+        <p>Help for your first weeks with new NHS hearing aids. I’m not a person and can’t give medical advice.</p>
+        <button type="button" class="helping" data-topic="carers">Helping someone else?</button>
+      </div>
     </div>
   </div>
 </div>
@@ -59,13 +66,8 @@
     <button type="button" class="topic" data-topic="lostbroken"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></svg><span>Lost or broken</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
     <button type="button" class="topic" data-topic="speak"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></svg><span>Speak to someone</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
   </div>
-  <p class="tip"><strong>Tip from a hearing aid user:</strong> keep a spare set of domes and tubes, and wax guards if your aid uses them. If a part goes missing, you won’t be without hearing for days. Ask your audiology service how to get spares.</p>
+  <button type="button" class="tip" data-topic="spares" data-say="Spare parts kit"><span><strong>Tip from a hearing aid user:</strong> keep a spare parts kit</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
   <div class="log" id="log" role="log" aria-label="Chat with Hannah"></div>
-  <div class="about">
-    <p>Hearwell is a student project for people with age-related hearing loss (presbycusis). It is not an official NHS service. Contact details are for patients of University Hospitals Sussex in Brighton &amp; Hove and Haywards Heath.</p>
-    <p>Hannah can only help with adults’ NHS hearing aids. She can’t help with tinnitus, implants, children’s or private hearing aids, or other health problems, but she can tell you who to ask.</p>
-    <p>Hannah matches key words to fixed answers based on NHS and RNID guidance and interviews. If you press Speak, your browser may send your voice to its maker to turn it into text.</p>
-  </div>
 </div>
 </main>
 <form id="form" aria-label="Ask a question" autocomplete="off">
@@ -79,6 +81,13 @@
     <button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /><path d="M20.7 3.3 9.34 14.66" /></svg><span>Send</span></button>
   </div>
 </form>
+<dialog id="about" aria-labelledby="about-title">
+  <h2 id="about-title" tabindex="-1" autofocus>About Hearwell</h2>
+  <p>Hearwell is a student project for people with age-related hearing loss (presbycusis). It is not an official NHS service. Contact details are for patients of University Hospitals Sussex in Brighton &amp; Hove and Haywards Heath.</p>
+  <p>Hannah can only help with adults’ NHS hearing aids. She can’t help with tinnitus, implants, children’s or private hearing aids, or other health problems, but she can tell you who to ask.</p>
+  <p>Hannah matches key words to fixed answers based on NHS and RNID guidance and interviews. If you press Speak, your browser may send your voice to its maker to turn it into text.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
 <script src="answers.js"></script>
 <script src="spelling.js"></script>
 <script src="pictures.js"></script>
