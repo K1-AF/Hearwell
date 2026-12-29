@@ -40,6 +40,15 @@ const SOURCES = {
     url: "https://www.uhsussex.nhs.uk/wp-content/uploads/2021/05/2036.5-Hearing-aid-users-information-2024.pdf",
   },
   nhsAids: { label: "NHS, Hearing aids and implants", url: "https://www.nhs.uk/tests-and-treatments/hearing-aids-and-implants/" },
+  nhsTests: { label: "NHS, Hearing tests", url: "https://www.nhs.uk/tests-and-treatments/hearing-tests/" },
+  nhsTinnitus: { label: "NHS, Tinnitus", url: "https://www.nhs.uk/conditions/tinnitus/" },
+  nhsWax: { label: "NHS, Earwax build-up", url: "https://www.nhs.uk/conditions/earwax-build-up/" },
+  nhs999: { label: "NHS, When to call 999", url: "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/" },
+  nhsStroke: { label: "NHS, Symptoms of a stroke", url: "https://www.nhs.uk/conditions/stroke/symptoms/" },
+  nhsCrisis: {
+    label: "NHS, Help for suicidal thoughts",
+    url: "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/",
+  },
   nhsLoss: { label: "NHS, Hearing loss", url: "https://www.nhs.uk/conditions/hearing-loss/" },
   rnidUsed: {
     label: "RNID, Getting used to hearing aids",
@@ -59,9 +68,12 @@ const SOURCES = {
 
 // ---------- Answers ----------
 // steps: text, or [text, picture name from pictures.js]
+// list: the same, for places or options that are not in order
 // contact: "repair", "followup", "lost" or "general" shows ways to reach audiology
 // ask: buttons that lead to another answer (a decision tree)
 // escalate: where "That didn't help" leads, if not to a repair
+// links: extra buttons, such as a helpline
+// Ids that start with "out" are out of scope: Hannah says so and points to who can help.
 const ANSWERS = {
   // Safety
   urgent: {
@@ -74,10 +86,23 @@ const ANSWERS = {
     urgent: "999",
     sources: ["uhnm"],
   },
+  emergency: {
+    text: "This could be an emergency. Call 999 now. Do not wait to see if it gets better.",
+    urgent: "999",
+    sources: ["nhs999", "nhsStroke", "nhsTinnitus"],
+  },
+  crisis: {
+    text: "I’m so sorry. You don’t have to face this alone. Please talk to someone now. If anyone is hurt, or might be about to hurt themselves, call 999.",
+    urgent: "111",
+    links: [["Call Samaritans 116 123", "tel:116123"], ["Call 999", "tel:999"]],
+    note: "Samaritans is free, and open day and night.",
+    sources: ["nhsCrisis"],
+  },
   checkHearing: {
     text: "I want to be sure I understand. Has your hearing itself changed in the last few days or weeks?",
     ask: [
       ["Yes, my hearing changed", "urgent"],
+      ["It has changed slowly, over months", "outTest"],
       ["No, it’s my hearing aid", "sound"],
       ["I’m not sure", "urgent"],
     ],
@@ -140,6 +165,13 @@ const ANSWERS = {
     ask: [["Notes for your audiologist", "notes"]],
     escalate: "escalateFollowup",
     sources: ["audiologist", "rnidUsed"],
+  },
+  wearTime: {
+    text: "The more you wear your hearing aids, the more they will help. Wear them even when you don’t think you need to. It is easier to practise somewhere quiet first.",
+    note: "Take them out to sleep, and before a shower or bath. If you are not sure how long to wear them each day, ask your audiologist.",
+    ask: [["See the build-up plan", "plan"]],
+    escalate: "escalateFollowup",
+    sources: ["trust", "berkshire"],
   },
   notes: {
     text: "Keep notes on what worked and what didn’t, and in which situations. Your audiologist can then adjust settings based on your real life.",
@@ -205,6 +237,14 @@ const ANSWERS = {
     ask: [["Showers, baths and swimming", "water"]],
     contact: "general",
     sources: ["berkshire"],
+  },
+
+  // No published source was found for travel either.
+  travel: {
+    text: "I don’t have checked advice about flying or holidays. Please ask audiology before you go. It is a good idea to pack spare batteries, domes and tubes.",
+    ask: [["Keep a spare parts kit", "spares"]],
+    contact: "general",
+    sources: ["wearer"],
   },
 
   // Family and carers
@@ -289,6 +329,17 @@ const ANSWERS = {
     contact: "repair",
     ask: [["Show me how to change a battery", "battery"]],
     sources: ["trust", "berkshire", "royalfree"],
+  },
+  beep: {
+    text: "Repeated beeping usually means the battery is running low. Put in a new one.",
+    ask: [["Show me how to change a battery", "battery"], ["My battery runs out quickly", "drain"]],
+    sources: ["berkshire", "royalfree"],
+  },
+  batteryCard: {
+    text: "Please ask audiology about a new battery card or book.",
+    contact: "general",
+    ask: [["Find a drop-in", "dropin"]],
+    sources: ["trust"],
   },
   charging: {
     text: "Most NHS hearing aids use small batteries that you replace, not a charger. If yours came with a charger, please ask audiology for help with it.",
@@ -433,6 +484,7 @@ const ANSWERS = {
     ],
     note: "If your hearing aids are new, some of these may be everyday sounds you had stopped hearing.",
     contact: "repair",
+    ask: [["The noise is in my ears, not the aid", "outTinnitus"]],
     sources: ["trust", "rnidFix"],
   },
   speak: {
@@ -440,6 +492,100 @@ const ANSWERS = {
     contact: "general",
     ask: [["Preparing for your follow-up", "notes"]],
     sources: ["trust"],
+  },
+
+  dropin: {
+    text: "These drop-ins change tubing and give free batteries. You don’t need an appointment.",
+    list: [
+      "Brighton: every Tuesday, 10am to 12pm. Sussex House, Abbey Road, BN2 1ES.",
+      "Brighton: 1st Monday of the month, 2pm to 4pm. Friends Meeting House, Ship Street, BN1 1AF.",
+      "Hove: 1st Friday of the month, 1pm to 3pm. Hove Polyclinic, Nevill Avenue, BN3 7HY.",
+      "Lewes: 3rd Wednesday of the month, 10.30am to 12pm. House of Friendship, 208 High Street, BN7 2NS.",
+      "Peacehaven: 1st Friday of the month, 10am to 11am. Community House, Meridian Way, BN10 8BB.",
+    ],
+    note: "Times can change, so check before you travel. " + SERVICE.rnid + " If your hearing aid has a fault, book a repair instead.",
+    contact: "general",
+    sources: ["trust"],
+  },
+  appointment: {
+    text: "I can’t see, book or change appointments. Audiology can do that for you. If you can’t go to an appointment, tell them as soon as you can.",
+    contact: "general",
+    ask: [["Preparing for your follow-up", "notes"]],
+    sources: ["trust"],
+  },
+  about: {
+    text: "I’m Hannah, a computer program, not a person. I match key words in your question to answers written in advance. I don’t use an AI model, and I can’t give medical advice.",
+    note: "I can help with new NHS hearing aids: getting used to them, whistling, sound, batteries, cleaning, fit, phone and TV, and lost or broken aids.",
+    ask: [["Speak to a real person", "speak"]],
+  },
+
+  // Out of scope
+  outTinnitus: {
+    text: "I can’t help with tinnitus, which is ringing, buzzing or humming in your ears. It is not usually a sign of anything serious, but please see your GP if you have it often or it bothers you.",
+    note: "Call 999 or go to A&E if it started after a head injury, or if you also have sudden hearing loss, a weak face or a spinning feeling. Ask for an urgent GP appointment if it beats in time with your pulse.",
+    links: [["Call Tinnitus UK 0800 018 0527", "tel:08000180527"]],
+    ask: [["The noise comes from my hearing aid", "noise"]],
+    sources: ["nhsTinnitus"],
+  },
+  outImplant: {
+    text: "I only know about NHS hearing aids that sit behind the ear. Implants and bone anchored hearing aids work differently, so please ask the hospital team who look after yours.",
+    note: "If you are wondering whether an implant could help you, ask your audiologist.",
+    links: [["Read about implants on the NHS website", "https://www.nhs.uk/tests-and-treatments/hearing-aids-and-implants/"]],
+    sources: ["nhsAids"],
+  },
+  outChild: {
+    text: "Is this for a child, or for an adult?",
+    ask: [["A child under 18", "outChildHelp"], ["An adult", "carers"]],
+  },
+  outChildHelp: {
+    text: "I can only help with adults’ hearing aids. Children’s hearing aids need different care, so please ask your child’s audiology team.",
+    note: "The National Deaf Children’s Society can also help. If a child has sudden hearing loss, earache or discharge, ask for an urgent GP appointment or call 111.",
+    links: [["National Deaf Children’s Society", "https://www.ndcs.org.uk/"]],
+    sources: ["nhsAids", "nhsTests"],
+  },
+  outPrivate: {
+    text: "I can’t compare or recommend private hearing aids. NHS hearing aids are free, on a long-term loan. So are their batteries, repairs and follow-up appointments.",
+    note: "If you already have private hearing aids, contact the company that supplied them. The NHS says private aids can cost from £500 to £3,500 or more each.",
+    ask: [["How to get NHS hearing aids", "outTest"]],
+    sources: ["nhsAids"],
+  },
+  outTest: {
+    text: "I can’t test your hearing, but hearing tests are free on the NHS.",
+    list: [
+      "If you already have NHS hearing aids, call audiology. They suggest a check every 3 years, or sooner if your hearing has changed.",
+      "If you don’t have hearing aids, ask your GP to refer you.",
+    ],
+    note: "If your hearing has got worse over a few days or weeks, call NHS 111 today.",
+    contact: "general",
+    sources: ["nhsTests", "trust"],
+  },
+  outWax: {
+    text: "I can’t help with wax in your ears, but a pharmacist can. Don’t use cotton buds or your fingers, as they push the wax further in.",
+    note: "See the nurse at your GP surgery if it hasn’t cleared after 5 days, or if your ear is badly blocked.",
+    ask: [["Wax in my hearing aid", "cleaning"]],
+    sources: ["nhsWax"],
+  },
+  outArea: {
+    text: "The contacts and drop-ins I know are for Brighton, Hove and Haywards Heath. If you live somewhere else, please contact the audiology service that gave you your hearing aids.",
+    note: "My advice on using hearing aids is still useful, but follow your own service’s leaflet if it says something different.",
+    links: [["Find local support from RNID", "https://rnid.org.uk/information-and-support/local-support-services/"]],
+    ask: [["Show the Brighton drop-ins", "dropin"]],
+    sources: ["trust", "nhsAids"],
+  },
+  outMood: {
+    text: "I’m sorry you’re feeling low. I can’t help with this, but other people can. Please talk to your GP or someone you trust.",
+    note: "Samaritans will listen at any time, day or night. It’s free to call. If getting used to hearing aids is part of it, your audiologist can help too.",
+    links: [["Call Samaritans 116 123", "tel:116123"]],
+    ask: [["Getting used to hearing aids", "adjust"]],
+    sources: ["nhsCrisis"],
+  },
+  outMedical: {
+    text: "I can only help with hearing aids, so I can’t advise on other health problems. Please ask a pharmacist or your GP.",
+    note: "If you need help today, call NHS 111. In an emergency, call 999.",
+    links: [["Call 111", "tel:111"]],
+  },
+  outChat: {
+    text: "I can’t help with that one, I’m afraid. I only know about NHS hearing aids. Is there anything about yours I can help with?",
   },
 
   // What happens after "That didn't help"
@@ -457,7 +603,7 @@ const ANSWERS = {
   hello: { text: "Hello! Choose a topic above, or type your question below." },
   thanks: { text: "You’re welcome. I’m here if you need anything else." },
   unknown: {
-    text: "I’m sorry, I don’t know that one. Try choosing a topic, or using different words. You can also speak to a person.",
+    text: "I’m sorry, I don’t know that one. I can only help with NHS hearing aids. Try choosing a topic, or using different words. You can also speak to a person.",
     contact: "general",
     sources: ["trust"],
   },
@@ -476,21 +622,39 @@ function tidy(question) {
 
 // Safety check. Runs before anything else.
 function redFlag(q) {
+  if (/\b(suicid\w*|kill(ing)? myself|end(ing)? (my life|it all)|take my (own )?life|(harm|hurt)(ing)? myself|self[\s-]harm\w*|better off dead)\b|\bi('m| am)? (just )?(want|going) to die\b|\b(don't|not) want to (live|be alive|be here|wake up)\b|\bgiv(e|ing) up on life\b|\bno (point|reason) (in |to )?(living|live|going on)\b|\b(wish i (was|were)|rather be) dead\b|(\bnot|n't) worth living\b|\b(can't|cannot) go on\b(?! (wearing|using|holiday|the|a|my))/.test(q)) return "crisis";
+  if (/\bchest (pain|pains|hurts)|\bpain in my chest\b|\b(can't|cannot|struggling to|hard to) breathe?\b|\bnot breathing\b|\bhaving a (stroke|heart attack)\b|\bsigns of (a )?stroke\b|\bunconscious\b|\bchoking\b|\boverdose|\bthink\b.*\bstroke\b|\b(speech|words?)\b.*\bslurr(ed|ing)\b|\bslurring\b|\bface\b.*\b(droop\w*|weak|weakness|numb)\b|\bfacial (weakness|droop\w*)\b/.test(q)) return "emergency";
+  if (/\bcollapsed\b/.test(q) && !/tube|dome|mould|\baid\b/.test(q)) return "emergency";
+  if (/\b(arms?|legs?|side of (my|her|his) body)\b.*\b(numb|weak|weakness)\b|\b(can't|cannot) (speak|talk) properly\b/.test(q)) return "emergency";
+  // The NHS says ringing in the ears with any of these needs 999 or A&E.
+  if (/\bringing\b|\btinn?[ie]t/.test(q) && /\b(hit|banged|bumped|knocked|injur\w*)\b.*\bhead\b|\bhead injury\b|\bsudden(ly)?\b.*\b(hearing loss|deaf|lost|can't hear)\b|\b(spinning|vertigo)\b/.test(q)) return "emergency";
   if (/swallow|\bate\b|\beaten\b/.test(q) && /batter/.test(q)) return "swallowed";
 
   // Something stuck in the ear comes before pain, because the advice is specific.
-  if (/\b(stuck|stayed|left|still|lost)\b.*\bin (my|the|his|her|their) ear/.test(q) && /dome|\btip\b|\bbit\b|piece|part|rubber|stuck/.test(q)) return "domeStuck";
+  if (/\b(can't|cannot|couldn't) (get|pull|take) (the |my )?(dome|tip)\b.*\bout\b|\b(can't|cannot|couldn't) get it out of (my|her|his|their) ear\b/.test(q)) return "domeStuck";
+  if (/\b(stuck|stayed|left|still|lost|(come|came|fell|fallen|broke|broken) (off|away))\b.*\b(in|inside) (my|the|his|her|their) ear(?! ?mould)/.test(q) && /dome|\btip\b|\bbit\b|piece|part|rubber|tube|filter|guard|stuck/.test(q)) return "domeStuck";
 
   // Ignore symptoms the person says they do not have, such as "no pain".
   const s = q.replace(/\b(no|not|without|isn't|doesn't|don't have|never)( any| have| really)?( ear)? (pain|painful|hurt|hurts|hurting|bleeding|discharge|dizzy|dizziness)\b/g, "");
   const aboutAid = /\baid\b|mould|dome|\btip\b|batter|\bwear|\bthem\b|put (it|them) in/.test(s);
 
-  if (/\b(bleed|bleeding|bleeds|blood|pus|dizzy|dizziness|vertigo)\b/.test(s)) return "urgent";
+  // Pain somewhere else is outside what Hannah covers.
+  const elsewhere = /\b(back|knees?|hips?|legs?|foot|feet|arms?|hands?|wrists?|fingers?|shoulders?|neck|stomach|tummy|tooth|teeth|throat|nose|eyes?|head)\b/.test(s) && !/\bears?\b/.test(s) && !aboutAid;
+  if (elsewhere && /\b(pain|pains|painful|hurts?|hurting|sore|aches?|aching|itchy|swollen)\b/.test(s)) return "outMedical";
+
+  if (/\b(bleed|bleeding|bleeds|blood(?! (pressure|tests?|sugar|thinn))|pus|dizzy|dizziness|vertigo)\b/.test(s)) return "urgent";
+  if (/\b(spinning|giddy|light[\s-]?headed)\b|\b(lost|losing|loss of|off) (my )?balance\b/.test(s)) return "urgent";
+  if (/\bears?\b.*\b(leak\w*|ooz\w*|weeping|swollen|infect\w*)\b|\b(infected|swollen) ears?\b|\bfluid (from|coming|in)\b.*\bears?\b/.test(s) && !/batter|tube|mould/.test(s)) return "urgent";
+  if (/\bears?\b.*\bsmell\w*|\bsmelly ears?\b/.test(s) && !/aid|mould|dome|tube/.test(s)) return "urgent";
+  if (/\b(stuff|liquid|fluid|water|gunk|goo)\b.*\b(out of|from) (my|her|his|the) (left |right )?ears?\b(?! ?mould)|\bears?\b.*\bthrobb|\bthrobbing\b.*\bears?\b/.test(s)) return "urgent";
   if (/\bdischarge\b/.test(s) && !/batter/.test(s)) return "urgent";
   if (/\b(pain|pains|painful|hurt|hurts|hurting|earache|ear ache)\b/.test(s)) return aboutAid ? "checkPain" : "urgent";
   if (/\bsudden(ly)?\b/.test(s) && /\b(hear|hearing|deaf|deafness|ears?|loss)\b/.test(s)) return aboutAid ? "checkHearing" : "urgent";
   if (/\bhearing\b.*\bworse\b.*\b(days?|weeks?)\b/.test(s)) return aboutAid ? "checkHearing" : "urgent";
-  if (/\b(lost|losing|lose)\b.{0,12}\bhearing\b/.test(s)) return "checkHearing"; // not "lost my hearing aid"
+  if (/\b(overnight|woke up|(since|from) (yesterday|this morning|last night|today))\b/.test(s) && /\b(hearing|deaf)\b|\b(can't|cannot|couldn't) hear\b/.test(s)) return aboutAid ? "checkHearing" : "urgent";
+  // Slow changes need a hearing test, not 111, so Hannah asks how fast it was.
+  if (/\bhearing\b.*\b(worse|worsening|deteriorat\w*|fading|gone|going|disappeared|dropped)\b|\b(gone|going) deaf\b|\bworse hearing\b/.test(s)) return "checkHearing";
+  if (/\b(lost|losing|lose)\b.{0,16}\bhearing\b(?! (test|check|appointment))/.test(s)) return "checkHearing"; // not "lost my hearing aid"
   if (/\b(can't|cannot|can not) hear\b.*\b(today|yesterday|this morning|overnight)\b/.test(s)) return "checkHearing";
   return null;
 }
@@ -500,7 +664,24 @@ const FAMILY = "\\b(mums?|mam|mom|mother|dad|father|parents?|husband|wife|partne
 const forFamily = (words) => new RegExp("^(?=.*" + FAMILY + ")(?=.*(" + words + "))");
 
 // The first match wins, so the order matters.
+const POSTCODE = "\\b[a-z]{1,2}\\d[a-z\\d]? ?\\d[a-z]{2}\\b";
+const CHILD = "\\b(child|children|toddler|baby|newborn|kids?|son|daughter|grandson|granddaughter|grandchild)\\b";
+
 const RULES = [
+  // About Hannah, and topics she does not cover. These come before everyday words such as "buzzing" or "wax".
+  ["about", /\b(are|r) (you|u) (a |an )?(real|human|robot|bot|ai|person|computer|machine|chatgpt|nurse|doctor|audiologist)\b|\bchat ?gpt\b|\bartificial intelligence\b|\b(is|am i talking to) (this|it|she|hannah)? ?(a |an )?(real|human|robot|bot|ai|computer|machine|chatbot)\b|\b(use|using) ai\b|\bwho (are|made) you\b|\bwhat (can|do) you (do|know|help)( me)?( with)?[?.! ]*$|\bhow do you work[?.! ]*$|\bwhat can i ask\b/],
+  ["outTinnitus", /\btinn?[ie]t[iu]s\b|^(?!.*\b(phone|telephone|bell|doorbell)\b)(?!.*\baid\b.*\b(make|makes|making|is|keeps) (a |an )?(\w+ )?ringing)(?!.*\bno ringing\b).*\bringing\b|\b(buzz\w*|humm?\w*|hiss\w*|whoosh\w*|rushing|nois\w*|sounds?) in (my|the|both|one|her|his) (left |right |own )?(ears?|head)\b/],
+  ["outImplant", /cochlear|\bimplants?\b|\bbaha\b|bone[\s-]?anchored|bone[\s-]?conduct/],
+  ["outChild", new RegExp("^(?!.*\\bmy aid)(?=.*" + CHILD + "('s)?( \\w+)? (has|have|needs?|wears?|lost|is|got|hates?|won't|doesn't|can't|aid|hearing)\\b|.*\\bfor (a|my|our) (\\w+ )?" + CHILD + ").*\\b(aid|deaf|hearing|hear)\\b")],
+  ["outWax", /^(?!.*\b(aid|tubes?|domes?|mould|tip|filter|guards?)\b).*(\bear ?wax\b|\bears?\b.*\bfull of wax\b|\bwax (in|from|out of) (my|her|his|the) ears?\b|microsuction|syring|\b(clean|cleaning|unblock|wash) (out )?my ears?\b|\bblocked ears?\b|\bears? (is|are|feels?) (all |very |really )?blocked\b(?!.*\b(speak|talk)))/],
+  ["outTest", /\bhearing (test|tests|check|assessment|tested|checked)\b|\btest my hearing\b|\breassess|\bdo i need (a |an |some )?(new )?aid\b|\b(how|where) (do|can) (i|we|you) get (a |an |some |my )?(new |nhs |free )?aid\b(?!.*\bin\b)|\bneed (a |some )?new aid\b|\b(think|if) i need (a |an |some )?aid\b(?! \w)/],
+  ["appointment", /^(?!.*\brepair).*(\b(cancel|change|move|rearrange|reschedule|missed|miss|forgot|confirm)\b.*\bappointments?\b|\b(when|what time|where) is my\b.*\b(appointment|follow[\s-]?up)\b|\bmy (results|records|audiogram)\b)/],
+
+  // Places. Local postcodes get the drop-ins.
+  ["dropin", /\b(bn|rh)\d{1,2}\b|\b(bn|rh|po|gu|tn)\d{1,2} ?\d[a-z]{2}\b/],
+  ["outArea", new RegExp(POSTCODE + "|\\b(live|living) (in|near) (?!(brighton|hove|haywards|lewes|sussex|west sussex|east sussex|portslade|peacehaven|newhaven|worthing|crawley|a|an|the|my|sheltered|constant)\\b)[a-z]+|\\b(london|leeds|manchester|birmingham|liverpool|sheffield|bristol|newcastle|nottingham|leicester|southampton|portsmouth|norwich|glasgow|edinburgh|cardiff|belfast|scotland|wales|northern ireland|kent|surrey|essex)\\b|\\b(different|another|other) (trust|hospital|area|county)\\b")],
+  ["dropin", /\bdrop[\s-]?ins?\b|\bwalk[\s-]?in\b|\bnearest\b|\bclosest\b|\bnear (to )?(me|here)\b|\bwhere (can|do|should) i go\b|\b(brighton|hove|haywards heath|lewes|peacehaven|portslade|newhaven|worthing|crawley)\b/],
+
   ["carerWear", forFamily("\\b(won't|refus|hates?|(doesn't|don't|not|never|stopped|stop) (want to |like to |like )?(wear|use|using)|gave up|given up|giving up)")],
   ["talk", forFamily("\\b(talk|speak|communicat)\\w* (to|with) (my|a|an|the|him|her|them)\\b")],
   ["talk", /\b(communicat\w*|(talk|speak)(ing)? (to|with) (someone|people|a person) (with|who))\b/],
@@ -511,43 +692,54 @@ const RULES = [
   ["glasses", /\bglasses\b|spectacles|\bmasks?\b/],
   ["exercise", /\bexercis|\bgym\b|\bsports?\b|\bjogging\b|\bsweat/],
   ["daily", /\bdaily life\b/],
+  ["travel", /\bholidays?\b|\bfly(ing)?\b|\bairports?\b|\bflights?\b|\babroad\b/],
+  ["wearTime", /^(?!.*\b(both|one|two)\b).*(\bhow (long|often)\b.*\bwear\b|\bwhen (should|do|must|can) i (have to )?wear\b|\bdo i (have|need) to wear\b|\b(should|must) i wear\b)|\bhow many hours\b|\b(wear|wearing)\b.*\b(all day|all the time|each day|every day|a day)\b/],
+  ["batteryCard", /\bbattery (book|card)\b/],
+  ["beep", /\bbeep/],
+  ["battery", /\bsticker\b/],
   ["drain", /batter.*\b(runs|running|run) (out|down|flat)\b.*\b(fast|quick|quickly|soon|early|always)\b|batter.*\b(runs out|running out|drain\w*|dies|dying|goes flat|going flat|(doesn't|don't|not|won't) last(ing)?)\b|\bhow long\b.*batter|\b(keep|keeps|always) (changing|running out|needing)\b.*batter|batter.*\bkeeps? (going|running)\b/],
   ["dome", /\b(domes?|soft tip)\b.*\b(off|lost|missing|gone|fell|broke|broken)\b|\b(lost|missing|broke|broken)\b.*\b(domes?|soft tip)\b/],
   ["spares", /\bspares?\b|wax guards?/],
   ["lost", /\b(lost|misplaced|mislaid|missing|stolen|can't find|cannot find)\b/],
-  ["broken", /\b(broken?|cracked|snapped|smashed|damaged|chewed|repairs?|trod|stood on|dropped)\b/],
+  ["broken", /\b(broken?|cracked|snapped|smashed|damaged|chewed|repair(s|ed|ing)?|fix(ed|ing)?|mend(ed|ing)?|post it|send it (back|off)|trod|stood on|dropped)\b/],
+  ["outMood", /\b(depress\w*|lonely|loneliness)\b|^(?!.*\b(aid|wear\w*|them)\b).*\b(anxious|anxiety)\b|\bfeel(ing)? (very |so |really |a bit )?(low|down|sad|hopeless|isolated)\b/],
   // Not wearing them comes first, so "too loud and I want to give up" is not treated as a volume problem.
   [
     "giveup",
-    /\b(giv(e|ing)|gave|given) (it |them )?up\b|\bstop(ped|ping)? (wearing|using)\b|\b(don't|not|never|hardly|rarely|can't) (want to |like to |like |bear to |stand )?(wear|wearing|worn|use|using)\b|\b(not|don't|doesn't|isn't|aren't|didn't) (really |actually )?help|\bno (help|point|use|better|different)\b|\bpointless\b|\bwaste of time\b|\bhate\b/,
+    /\b(giv(e|ing)|gave|given) (it |them )?up\b|\bstop(ped|ping)? (wearing|using)\b|\b(don't|not|never|hardly|rarely|can't) (want to |like to |like |bear to |stand )?(wear|wearing|worn|use|using)\b|\b(not|don't|doesn't|isn't|aren't|didn't) (really |actually )?help|\bno (help|point(?! in the)|use|better|different)\b|\bpointless\b|\bwaste of time\b|\bhate\b|\bwhat('?s| is) the point\b(?! of the)|\b(useless|rubbish|hopeless)\b|\bnot worth\b|\bin (the|a|my) drawer\b|\b(can't|not) get(ting)? on with\b|\bfed up\b|\b(not|can't be) bother(ed|ing)\b/,
   ],
-  ["ownvoice", /\b(my|own|his|her) (own )?voice\b|\becho|\bbarrel\b|megaphone|\bboom(y|ing)?\b/],
-  ["tired", /\btired\b|\btiring\b|exhaust|worn out/],
+  ["outPrivate", /^(?!.*batter).*(\bprivate(ly)?\b|specsavers|amplifon|hidden hearing|\bboots\b.*\b(aid|hearing)\b|\baid\b.*\bboots\b|\b(buy|buying)\b.*\baid\b|\b(price|prices|cost|costs|how much|free)\b.*\baid\b|\baid\b.*\b(price|prices|cost|costs|free)\b)/],
+  ["ownvoice", /\bchewing\b|\b(sound|sounds|voice|like)\b.*\b(under ?water|tunnel|hollow)\b|\b(blocked|bunged|plugged) up\b|\bhollow\b|\b(my|own|his|her) (own )?voice\b|\becho|\bbarrel\b|megaphone|\bboom(y|ing)?\b/],
+  ["tired", /\btired\b|\btiring\b|exhaust|worn out|wiped out|knackered|\bshattered\b|\bdrained\b|fatigue|headaches?\b.*\b(wear\w*|aid|them|noise)\b/],
   ["plan", /build[\s-]?up|\bplan\b/],
-  ["notes", /\bnotes?\b|\bdiary\b|\bprepar(e|ing)\b/],
+  ["notes", /\bnotes?\b|\bdiary\b|\bprepar(e|ing)\b|\bnotebook\b|\b(bring|take) to (my|the)\b|\bquestions? (to|should i|can i) ask\b|\bwhat (to|should i) ask\b/],
   [
     "sharp",
-    /\b(too|so|very|really) (loud|noisy)\b|\beverything\b.*\bloud|\bsharp\b|\bcrisp\b|\btinny\b|\bharsh\b|cutlery|\bdishes\b|\bpaper\b|\bbackground noise\b|\bsounds? (strange|odd|weird|robotic|funny)\b/,
+    /\b(too|so|very|really) (loud|noisy)\b|\beverything\b.*\bloud|\bsharp\b|\bcrisp\b|\btinny\b|\bharsh\b|cutlery|\bdishes\b|\bpaper\b|\bbackground noise\b|\btoo much noise\b|\bmetallic\b|crockery|clatter|rustl|overwhelm|\bnoisy (places?|rooms?|caf|restaurant|pub)|\bsounds? (strange|odd|weird|robotic|funny)\b/,
   ],
-  ["adjust", /\bget(ting)? used\b|\badjust|\bfirst (few )?(days?|weeks?)\b|\bnew to\b/],
+  ["adjust", /\bget(ting)? used\b|\badjust|\bfirst (few )?(days?|weeks?)\b|\bnew to\b|\b(got|given|have|had) (my |some |a )?(new|first) aid\b|\bwhere (do|should) i (start|begin)\b|\bsettle\b|acclimati[sz]e/],
   [
     "speak",
     /\b(speak|talk) (to|with) (someone|somebody|(my )?audiolog|a |an |the |staff|you\b)|\bcontact\b|\b(phone|telephone) number\b|\b(call|ring|phone|email|text) (audiolog|the |you\b|someone|somebody)|\bappointment\b|\breal person\b|\bhuman\b|\bfollow[\s-]?up\b|\bemail\b/,
   ],
   ["bluetooth", /bluetooth|\bpair(ing)?\b(?! of)|\bconnect|\bstream|\bapp\b/],
-  ["whistling", /whistl|squeal|feedback|screech|squeak/],
-  ["noise", /buzz|crackl|rushing|humming|hissing/],
-  ["charging", /\bcharg(e|er|ing)\b|recharg/],
+  ["whistling", /whistl|squeal|feedback|screech|squeak|howl|high[\s-]pitched|shrill/],
+  ["sound", /\bnothing (is )?coming (out|through)\b|\bcut(s|ting)? out\b|intermittent|distort|\bsilent\b/],
+  ["noise", /\bnoises?\b|buzz|crackl|rushing|whoosh|humming|hissing|\baid\b.*\bringing\b/],
+  ["charging", /\bcharg(e|er|ing)\b(?! (for|me|you|us)\b)|recharg/],
   ["battery", /batter/],
-  ["cleaning", /\bclean|\bwax|earwax|\bwash|\bdirty\b|\btub(es?|ing)\b|\bdomes?\b/],
+  ["carers", forFamily("\\b(look(s|ing)? after|cares? for|caring for)\\b")],
+  ["cleaning", /\blook(ing)? after (my|the|them|it|aid)\b|\bclean|\bwax|earwax|\bwash|\bsmell|\bdirty\b|\btub(es?|ing)\b|\bdomes?\b/],
   ["sore", /\bsore\b|\bitch|\brub(s|bing)?\b/],
-  ["fit", /\bfit(s|ting)?\b|comfort|\bloose\b|(fall|falls|fell|falling|slips?|slipping|comes|coming) out|\b(put|putting|get|insert)\b.*\bin\b/],
-  ["phonetv", /\bphones?\b|telephone|\bmobile\b|\btv\b|telly|television|\bradio\b|\bloop\b|telecoil/],
-  ["carers", /\bcarers?\b|\bcare home\b|\bcaring for\b|\bsomeone else\b/],
+  ["fit", /\bfit(s|ting)?\b|comfort|\bloose\b|(fall|falls|fell|falling|slips?|slipping|comes|coming) out|\b(put|putting|get|insert)\b.*\bin\b|\bwhich way\b|\bleft (or|and|from) right\b/],
+  ["phonetv", /\bphones?\b|telephone|\bmobile\b|\btv\b|telly|television|\bradio\b|\bloop\b|telecoil|(^|\s)t[\s-](setting|switch|programme)\b/],
+  ["carers", /\bcarers?\b|\bcare home\b|\bcaring for\b|\bsomeone else\b|\bhelping someone\b/],
   ["sound", /\bsounds?\b|volume|\bloud|\bquiet|\blow\b|not work|stopped|(isn't|doesn't|won't|aren't) (work|turn|switch)|\bdead\b|(can't|cannot|hard to) hear|turn (it |them )?(up|down)|\bmuffled\b/],
+  ["outMedical", /\b(blood pressure|diabet\w*|medicines?|medication|tablets|pills|antibiotics?|paracetamol|ibuprofen|headaches?|migraines?|stroke|flu|covid|(have|got|with) a cold|cough\w*|throat|knees?|hips?|arthritis|eyes?|eyesight|cataracts?|heart|cancer|dentist|teeth|toothache|rash|insomnia|prescriptions?|vaccines?|jabs?|doctor|gp)\b/],
+  ["outChat", /^(?!.*\b(aid|hear|hearing|listen\w*|wear\w*|them)\b).*\b(weather|jokes?|news|football|cricket|recipes?|cook|lottery|politics|prime minister|president|capital of|what (time|day|date) is it|what's the (time|date)|sing|song|story|poem|quiz|love you|marry|horoscope|shopping|bank|computer|internet|wifi|email password)\b/],
   ["hello", /^(hi|hello|hey|good (morning|afternoon|evening))\b/],
   ["carers", forFamily("\\b(help|his|hers?|him|their|theirs)\\b")],
-  ["thanks", /\bthank(s| you)\b/],
+  ["thanks", /\bthank(s| you)\b|\bcheers\b|\b(good)?bye\b|\bthat's all\b/],
 ];
 
 function findAnswer(question) {

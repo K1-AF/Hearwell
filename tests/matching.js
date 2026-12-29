@@ -134,6 +134,13 @@ const CASES = [
   ["my wife says the TV is too loud", "sharp"],
 ];
 
+// More wordings, in a file that also opens in Excel. Add a line to test a new question.
+const phrases = fs.readFileSync(path.join(__dirname, "phrases.csv"), "utf8").replace(/^\uFEFF/, "").trim().split(/\r?\n/).slice(1);
+for (const line of phrases) {
+  const comma = line.lastIndexOf(",");
+  CASES.push([line.slice(0, comma).replace(/^"|"$/g, "").replace(/""/g, '"'), line.slice(comma + 1).trim()]);
+}
+
 let failed = 0;
 for (const [question, expected] of CASES) {
   const { id, meant } = understand(question);

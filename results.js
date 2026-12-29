@@ -34,6 +34,7 @@ if (new URLSearchParams(location.search).has("results")) {
       `Answers that helped: ${count("helped")}`,
       `Answers that didn’t help: ${count("not helped")}`,
       `Questions Hannah didn’t know: ${count("answer", "unknown")}`,
+      `Questions outside what Hannah covers: ${rows.filter((r) => r.event === "answer" && r.detail.startsWith("out")).length}`,
     ]) add(list, "li", line);
     add(page, "h2", "Comments");
     const comments = rows.filter((r) => r.event === "comment");

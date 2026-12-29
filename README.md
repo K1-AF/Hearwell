@@ -6,9 +6,30 @@ Hearty Hannah is a web chatbot for older adults in their first weeks with new NH
 
 - Hannah uses keyword matching and short decision trees to choose from fixed, prewritten answers. She does not use an AI model or LLM, and typed questions never leave the browser.
 - A safety check runs before anything else. It looks for sudden hearing loss, pain, bleeding, discharge, dizziness and swallowed batteries. If the words are unclear, she asks a question before suggesting NHS 111.
+- Signs of an emergency (such as a stroke, chest pain or thoughts of suicide) get 999, 111 or Samaritans, never a hearing aid answer.
+- If hearing has got worse, she asks how quickly. A change over days or weeks leads to NHS 111, and a slow change leads to a hearing test.
 - Exact words are tried first. If nothing matches, she allows 1 wrong letter in words of 5 to 7 letters and 2 in longer words, and never "corrects" a real word. If a misspelt word may be an urgent symptom, she asks "Did you mean…?" first.
 - Every advice answer shows its sources.
 - The optional Speak button uses the browser's own speech recognition. Some browsers, including Chrome, may send the recording to their maker's servers to turn it into text.
+
+## What Hannah does not cover
+
+The home page says who Hannah is for. If a question is outside that, she says so and points to someone who can help. These answers have ids that start with `out` in `answers.js`.
+
+| Question about | Where she sends people |
+|---|---|
+| Tinnitus | GP, Tinnitus UK, and 999 or A&E for the warning signs the NHS lists |
+| Implants and bone anchored aids | The hospital team that looks after them |
+| Children's hearing aids | Asks "a child or an adult?", then the child's audiology team and the National Deaf Children's Society |
+| Private hearing aids and prices | The company that supplied them, or how to get NHS aids |
+| Hearing tests | Audiology or a GP |
+| Earwax in the ear | A pharmacist or GP surgery nurse |
+| Another part of the UK | Their own audiology service and RNID |
+| Feeling low or lonely | GP, Samaritans, and audiology if hearing aids are part of it |
+| Other health problems | Pharmacist, GP or NHS 111 |
+| Everyday chat, such as jokes or weather | Back to hearing aid topics |
+
+Safety checks run before these, and questions about using hearing aids still win. "My grandson swallowed a battery" gets 999, not the children's answer.
 
 ## Files
 
@@ -21,12 +42,13 @@ Hearty Hannah is a web chatbot for older adults in their first weeks with new NH
 | `results.js` | Feedback notes kept in this browser |
 | `voice.js` | The Speak button |
 | `tests/matching.js` | Checks that questions reach the right answer |
+| `tests/phrases.csv` | More test questions. Opens in Excel, and new rows are tested automatically |
 
 ## Use it
 
 Open `index.html` in a browser. There is nothing to install.
 
-- **See feedback:** add `?results` to the end of the address. Notes are saved only in the browser that was used, and typed questions are not saved.
+- **See feedback:** add `?results` to the end of the address. Notes are saved only in the browser that was used, and typed questions are not saved. Answers about suicidal thoughts are never recorded.
 - **Check the matching:** `node tests/matching.js`
 
 Contact details come from the University Hospitals Sussex booklet "Hearing aid users information" (published December 2024, review due December 2027). Check them again before any real use.

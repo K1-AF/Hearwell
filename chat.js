@@ -59,8 +59,8 @@ function addChoices(question, items) {
   }
 }
 
-function addSteps(reply, steps) {
-  const list = add(reply, "ol", "", "steps");
+function addSteps(reply, steps, kind) {
+  const list = add(reply, kind, "", "steps");
   for (const step of steps) {
     const [text, picture] = Array.isArray(step) ? step : [step];
     const item = add(list, "li");
@@ -129,20 +129,22 @@ function showAnswer(question, id) {
     addLink(reply, "Call " + answer.urgent, "tel:" + answer.urgent, "action");
     if (answer.urgent === "111") addLink(reply, "Use NHS 111 online", "https://111.nhs.uk", "action");
   }
-  if (answer.steps) addSteps(reply, answer.steps);
+  for (const [label, href] of answer.links || []) addLink(reply, label, href, "action");
+  if (answer.steps) addSteps(reply, answer.steps, "ol");
+  if (answer.list) addSteps(reply, answer.list, "ul");
   if (answer.note) add(reply, "p", answer.note);
   if (answer.contact) addContact(reply, answer.contact);
   if (answer.sources) addSources(reply, answer.sources);
 
   const another = ["Choose another topic", chooseTopic];
   const finish = ["Finish", askFeedback];
-  record("answer", id);
+  if (id !== "crisis") record("answer", id); // too private to keep, even on this device
 
   const next = (answer.ask || []).map(([label, to]) => [label, () => showAnswer(label, to)]);
 
   // Advice has sources. Without them this is a question, a greeting or an emergency.
   if (!answer.sources || answer.urgent) addChoices("", [...next, another]);
-  else if (id.startsWith("escalate") || id === "unknown") addChoices("", [...next, another, finish]);
+  else if (id.startsWith("escalate") || id.startsWith("out") || id === "unknown") addChoices("", [...next, another, finish]);
   else {
     const noHelp = answer.escalate || "escalate";
     addChoices("", [

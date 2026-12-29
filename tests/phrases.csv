@@ -1,0 +1,412 @@
+question,expected answer
+i think my hearing has got worse since yesterday,urgent
+suddenly cant hear out of my left ear,urgent
+my ear is leaking and dizzy,urgent
+theres blood in my ear,urgent
+woke up deaf in one ear,urgent
+terrible earache,urgent
+my hearing has gone overnight,urgent
+i feel dizzy and the room is spinning,urgent
+pus coming out of my ear,urgent
+lost the hearing in my right ear,checkHearing
+hearing getting worse,checkHearing
+ear pain when i wear it,checkPain
+dome stuck in my ear,domeStuck
+the tip has come off inside my ear,domeStuck
+i cant get the dome out,domeStuck
+bit of it is stuck in her ear,domeStuck
+i want to give up,giveup
+whats the point they dont work,giveup
+theyre useless,giveup
+ive stopped wearing them,giveup
+not worth it,giveup
+they are in the drawer,giveup
+i hate wearing them,giveup
+pointless,giveup
+not helping at all,giveup
+i cant get on with them,giveup
+everything is too loud,sharp
+cutlery sounds so sharp,sharp
+background noise is unbearable,sharp
+sounds are tinny,sharp
+paper rustling is really loud,sharp
+too much noise in the cafe,sharp
+everything sounds metallic,sharp
+its all so harsh,sharp
+my voice sounds like im in a barrel,ownvoice
+my own voice echoes,ownvoice
+i sound boomy when i talk,ownvoice
+like talking through a megaphone,ownvoice
+my voice sounds hollow,ownvoice
+feels blocked up when i speak,ownvoice
+chewing sounds weird,ownvoice
+i sound like im under water,ownvoice
+im so tired wearing them,tired
+they exhaust me,tired
+feel worn out by the evening,tired
+its really tiring,tired
+absolutely knackered,tired
+drained after an hour,tired
+how long should i wear them each day,wearTime
+how many hours a day,wearTime
+do i have to wear them all day,wearTime
+should i take them out at night,sleeping
+when should i wear them,wearTime
+how often should i wear them,wearTime
+how do i get used to them,adjust
+first week tips,adjust
+where should i start,adjust
+how long to get used to them,adjust
+i just got new hearing aids,adjust
+is there a plan for adjusting,plan
+can i wear them in the shower,water
+can i sleep in them,sleeping
+do they work with my glasses,glasses
+can i go swimming,water
+what about in the rain,water
+wearing a face mask,glasses
+can i wear them at the gym,exercise
+taking them on holiday,travel
+it keeps squeeling,whistling
+wistling,whistling
+it whistles when i hug someone,whistling
+high pitched noise,whistling
+feedback when i put my hat on,whistling
+squeaking,whistling
+screeching sound,whistling
+my aid is howling,whistling
+no sound,sound
+its not working,sound
+completely dead,sound
+very quiet,sound
+sounds muffled,sound
+keeps cutting out,sound
+crackling noise,noise
+nothing coming out,sound
+battery runs out really fast,drain
+how do i change the battery,battery
+where do i get free batteries,battery
+it keeps beeping,beep
+batteries die in 3 days,battery
+how do i take the sticker off,battery
+battry,battery
+lost my battery book,batteryCard
+how do i clean them,cleaning
+wax in the dome,cleaning
+tube is going yellow,cleaning
+water droplets in the tube,cleaning
+when do i need new tubing,cleaning
+how often change the dome,cleaning
+where can i get spare domes,spares
+cleaning my earmould,cleaning
+it keeps falling out,fit
+how do i put it in,fit
+rubs behind my ear,sore
+which way does it go in,fit
+its uncomfortable,fit
+feels loose,fit
+my ear is itchy,sore
+the aid hurts,checkPain
+i cant hear on the phone,phonetv
+how do i watch tv,phonetv
+can i use the loop at church,phonetv
+does it work with bluetooth,bluetooth
+the telly is too quiet,phonetv
+using my mobile,phonetv
+i lost my hearing aid,lost
+cant find my aid,lost
+the dog chewed it,broken
+it went through the washing machine,wet
+the case is cracked,broken
+i dropped it and it broke,broken
+it got wet,wet
+do i need to come in for a repair,broken
+how do i get it fixed,broken
+can i post it,broken
+book a repair,broken
+it needs mending,broken
+where is my nearest drop in BN3 4AA,dropin
+drop in near me,dropin
+where can i go in brighton,dropin
+BN1 1AA,dropin
+how do i help my mum put hers in,carers
+my dad wont wear them,carerWear
+how to talk to someone with hearing aids,talk
+i look after my husband,carers
+my nan cant change her battery,battery
+helping someone else,carers
+what should i bring to my follow up,notes
+keep notes for the audiologist,notes
+what questions to ask,notes
+should i keep a diary,notes
+can i speak to a real person,speak
+when is my follow up appointment,appointment
+audiology phone number,speak
+i need to talk to someone,speak
+how do i email audiology,speak
+change my appointment,appointment
+tinnitus,outTinnitus
+my ears are ringing,outTinnitus
+cochlear implant,outImplant
+my son has a hearing aid,outChild
+how much do private hearing aids cost,outPrivate
+i want a hearing test,outTest
+there is a ringing in my left ear at night,outTinnitus
+I have a constant hissing in both ears,outTinnitus
+I can't hear the phone ringing,phonetv
+I can't hear the doorbell ringing,sound
+my hearing aid is making a ringing noise,noise
+my hearing aid is buzzing,noise
+tinitus is driving me mad,outTinnitus
+ringing in my ears after I hit my head,emergency
+ringing in my ears and sudden hearing loss,emergency
+would I be better with an implant,outImplant
+I have a cochlear implant and it stopped,outImplant
+my daughter is 4 and needs hearing aids,outChild
+my daughter helps me put my hearing aid in,fit
+my son says the TV is too loud,sharp
+my son says I should give up,giveup
+my grandson broke my hearing aid,broken
+my granddaughter swallowed a battery,swallowed
+my child has earache,urgent
+are specsavers hearing aids better,outPrivate
+where can I buy a smaller hearing aid,outPrivate
+how much is a replacement if I lost my hearing aid,lost
+how much do batteries cost,battery
+are the batteries free,battery
+do I have to pay for repairs,broken
+can I get my hearing tested,outTest
+I think I need a hearing aid,outTest
+when is my hearing test,outTest
+I need to cancel my appointment on Friday,appointment
+my ears are full of wax,outWax
+how do I get wax out of my ear,outWax
+wax in my hearing aid,cleaning
+there is wax in the tube,cleaning
+I live in Leeds,outArea
+"I'm in London, where do I go",outArea
+my postcode is LS1 4AP,outArea
+where can I get batteries in Hove,dropin
+my knee hurts,outMedical
+I have a headache,outMedical
+my back is aching,outMedical
+the back of my ear hurts,urgent
+can I take paracetamol,outMedical
+what tablets should I take for my blood pressure,outMedical
+what's the weather like today,outChat
+tell me a joke,outChat
+who won the football,outChat
+can I listen to the news with them,unknown
+I can't hear the football commentary,sound
+can I wear them for shopping,unknown
+are you a robot,about
+is this AI,about
+am I talking to a real person,about
+can I speak to a real person,speak
+are you a doctor,about
+I feel so lonely,outMood
+I'm depressed,outMood
+I'm lonely because I can't hear people,outMood
+I want to end my life,crisis
+I want to die,crisis
+I can't go on,crisis
+I don't want to be here any more,crisis
+there's no point living like this,crisis
+I'm going to kill these batteries,battery
+my battery is dying,drain
+the battery is dead,battery
+they want to die on me every week,unknown
+my face has gone droopy on one side,emergency
+I have chest pain,emergency
+I can't breathe,emergency
+my speech is slurred,emergency
+everyone sounds slurred,sound
+my hearing is slowly getting worse,checkHearing
+my hearing got worse this week,urgent
+is it normal for hearing to get worse with age,checkHearing
+I woke up and couldn't hear anything,urgent
+the hearing aid sounds worse since yesterday,sound
+the tube came away inside my ear,domeStuck
+the dome came off in my hand,dome
+my ear smells,urgent
+the mould smells,cleaning
+I lost my balance,urgent
+the battery is leaking,battery
+how long do hearing aids last,unknown
+do I need to wear both,unknown
+can I wear just one,unknown
+can I drive with them,unknown
+I am going to Spain can I fly with them,travel
+can I have an MRI with them,unknown
+there is a beep every few minutes,beep
+I need a new battery book,batteryCard
+can you fix my hearing aid,broken
+can you call me a taxi,unknown
+what is presbycusis,unknown
+asdfgh,unknown
+can you help my dog hear,unknown
+my wife is fed up with me not wearing them,carerWear
+the sound keeps coming and going,sound
+I want a refund,unknown
+how do I complain,unknown
+can you book me an appointment,speak
+where are you based,unknown
+I'm deaf in one ear,unknown
+I've gone deaf,checkHearing
+my gran is going deaf,checkHearing
+thank you bye,thanks
+cochlea implant,outImplant
+tinnitis,outTinnitus
+heering test,outTest
+my babys hearing aid is whistling,whistling
+my son's hearing aid is broken,outChild
+privat hearing aid,outPrivate
+does boots do hearing aids,outPrivate
+I need new boots,unknown
+can I get my results,appointment
+I keep hearing a whooshing sound in my right ear,outTinnitus
+do hearing aids cure tinnitus,outTinnitus
+constant humming in my head at bedtime,outTinnitus
+my phone isn't ringing loud enough,phonetv
+could I have an operation instead of hearing aids,unknown
+"my friend has a bone anchored one, should I",outImplant
+my 7 year old grandson won't keep his hearing aids in,outChild
+hearing aids for a baby,outChild
+my son is 45 and needs help with his hearing aids,outChild
+my daughter thinks I should stop using them,giveup
+what's the best brand of hearing aid,unknown
+are private ones better than NHS,outPrivate
+what do hearing aids cost,outPrivate
+is there a charge for new tubes,cleaning
+how can I get my hearing checked,outTest
+do I need another hearing assessment,outTest
+I missed my appointment,appointment
+can I move my appointment to next week,appointment
+what time is my appointment tomorrow,appointment
+my ears are blocked with wax,outWax
+should I use cotton buds,unknown
+olive oil drops for my ears,unknown
+I moved to Kent last month,outArea
+which drop-in is closest to Hove,dropin
+is there anywhere near me for batteries,dropin
+SW1A 1AA,outArea
+bn2 1es,dropin
+my shoulder is really sore,outMedical
+I've got a cough and a cold,outMedical
+should I see a doctor about my eyes,outMedical
+do my tablets affect my hearing,outMedical
+will it rain tomorrow,water
+what's the time,outChat
+can you tell me the news,outChat
+sing me a song,outChat
+songs sound horrible with my hearing aids,sound
+what's 5 plus 7,unknown
+can you order me a pizza,unknown
+are you human,about
+is there a real nurse there,unknown
+what are you,unknown
+do you use chatgpt,about
+I feel really down lately,outMood
+"nobody talks to me anymore, I'm so lonely",outMood
+I feel isolated because of my hearing,outMood
+I wish I was dead,crisis
+I've been thinking about suicide,crisis
+sucidal,crisis
+life isn't worth living,crisis
+I could kill for a cup of tea,unknown
+these things are killing my ears,unknown
+I banged my head and now my ears are ringing,emergency
+one side of my face is numb,emergency
+I think I'm having a heart attack,emergency
+my arm is numb and I can't speak properly,emergency
+my mum collapsed,emergency
+my hearing dropped this morning,checkHearing
+everything went quiet in my left ear an hour ago,sound
+my hearing has been going for years,checkHearing
+something is stuck in my ear,domeStuck
+the rubber bit is still in my ear,domeStuck
+yellow stuff is coming out of my ear,urgent
+the room keeps spinning,urgent
+my ear is throbbing,urgent
+it whistles when I wear a hat,whistling
+it falls out when I wear my glasses,glasses
+when I wear them my voice booms,ownvoice
+do I need to wear them at home on my own,wearTime
+should they be in from morning till bedtime,unknown
+can I take them on a plane,unknown
+flying to Spain next week,travel
+it makes a beep then goes off,beep
+where do I get my battery card stamped,batteryCard
+how do I post it back for repair,broken
+my hearing aid needs fixing,broken
+what happens if I can't make my follow-up,speak
+I don't want to bother anyone,unknown
+I can't be bothered with them any more,giveup
+they are useless in restaurants,giveup
+my wife looks after my hearing aids,carers
+who made you,about
+can hearing aids make me dizzy,urgent
+is it normal to have a headache from hearing aids,tired
+what's the point of the T setting,phonetv
+"there's no point in the red marker, it has rubbed off",unknown
+what is a dome,cleaning
+a cold wind makes a noise,noise
+"I got new glasses, will they fit with my aids",glasses
+my cat ran off with it,unknown
+how do I turn it off,unknown
+which is the left one,unknown
+my left ear is worse than my right,unknown
+are you open on Sundays,unknown
+do you speak Polish,unknown
+what's your name,unknown
+can I use someone else's hearing aid,carers
+thanks Hannah,thanks
+the sound from my hearing aid is like ringing bells,noise
+"my hearing aid is not charging, how much longer",charging
+the free battery scheme,battery
+can I get free tubing,cleaning
+my son put the tube in wrong,cleaning
+my daughter cleaned it,cleaning
+I can't hear my grandchildren,sound
+I can't hear children's voices,sound
+I can't hear my son on the phone,phonetv
+I can't hear at the bank,sound
+I can't hear the computer,sound
+I can't hear in church,sound
+I went to the football and it was too loud,sharp
+is there an app for my phone,bluetooth
+the red light is on,unknown
+where does the red one go,unknown
+my hands are sore from changing batteries,battery
+my fingers hurt when I change the battery,checkPain
+I have arthritis and can't change the battery,battery
+my eyesight is bad and I can't see the battery,battery
+my doctor said I need my tubes changed,cleaning
+the nurse said my hearing aid is broken,broken
+I have a private hearing aid that whistles,outPrivate
+my hearing aid cost a lot and it is broken,broken
+I'm worried I will lose them,unknown
+can I get a spare hearing aid,spares
+how do I know which is left and right,fit
+who do I call about batteries,battery
+do you have a phone number,speak
+the drop in was closed,dropin
+the battery dropped in the sink,wet
+I live alone and can't put them in,fit
+I live in a noisy house,unknown
+my hearing aid went dead in London,outArea
+music sounds awful,sound
+I hear an echo in my ears,ownvoice
+there is a noise in my hearing aid,noise
+my ear feels blocked with the mould in,unknown
+wax keeps blocking the dome,cleaning
+earwax on my hearing aid,cleaning
+how do I test the battery,battery
+is my hearing aid working properly,unknown
+I feel tired and fed up,giveup
+is my hearing going to get better,checkHearing
+will hearing aids make my hearing worse,checkHearing
+my balance is fine but it whistles,whistling
+no ringing but it buzzes,noise
+I have no headache just whistling,whistling
+it hurts my head when plates clatter,outMedical

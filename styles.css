@@ -169,7 +169,7 @@ button {
 }
 .bubble p { margin-top: 0.75rem; }
 .bubble .who { margin: 0; font-weight: 600; }
-.bubble ol { margin-top: 0.75rem; padding-left: 1.75rem; }
+.bubble ol, .bubble ul { margin-top: 0.75rem; padding-left: 1.75rem; }
 .bubble li + li { margin-top: 0.5rem; }
 
 .bubble.mine {
@@ -204,7 +204,7 @@ a { color: #0f4f7d; text-underline-offset: 0.2em; }
   min-height: 3.5rem;
   margin-top: 0.875rem;
   padding: 0.5rem 0.75rem;
-  white-space: nowrap;
+  max-width: 100%;
   background: var(--teal);
   border-radius: 1rem;
   color: var(--paper);
@@ -345,9 +345,4 @@ input:focus-visible, button:focus-visible, textarea:focus-visible, a:focus-visib
 @media (max-width: 30rem) {
   .bar .chat-icon { display: none; }
   input { flex-basis: 100%; }
-}
-
-/* Smallest phones: let long buttons wrap instead of widening the page. */
-@media (max-width: 23rem) {
-  .action { white-space: normal; }
 }
